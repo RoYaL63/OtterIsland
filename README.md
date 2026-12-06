@@ -50,6 +50,7 @@ mode présentateur, agenda, musique… et une petite loutre de compagnie.
 - [Confidentialité : clés, comptes, données personnelles](#confidentialité--clés-comptes-données-personnelles)
 - [Mettre à jour · désinstaller](#mettre-à-jour--désinstaller)
 - [Compiler, forker, contribuer](#compiler-forker-contribuer)
+- [Forks de la communauté](#forks-de-la-communauté)
 - [Communauté et soutien](#communauté-et-soutien)
 
 ---
@@ -253,5 +254,17 @@ Dans Xcode : target **OtterIsland** › Signing & Capabilities › ton équipe (
 3. Publie une version : onglet **Actions › Release › Run workflow** avec le numéro de version (celui de `MARKETING_VERSION` dans `project.yml`). La signature stable est facultative : [docs/SIGNING.md](docs/SIGNING.md).
 
 **Pour aller plus loin** : architecture dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), pistes dans [docs/ROADMAP.md](docs/ROADMAP.md). Les PR sont bienvenues.
+
+---
+
+## Forks de la communauté
+
+Des utilisateurs adaptent OtterIsland à leur façon de travailler. Voici leurs versions : jette un œil avant de coder un module, il existe peut-être déjà.
+
+| Fork | Par | Ce qu'il ajoute |
+|---|---|---|
+| *Le tien ici ?* | | |
+
+**Pour ajouter ton fork** : ouvre une PR qui ajoute une ligne à ce tableau (lien vers ton dépôt, ton pseudo GitHub, une phrase sur ce qu'il apporte), ou signale-le dans les [issues](https://github.com/RoYaL63/OtterIsland/issues). Garde-le public pour que d'autres en profitent. Et si un de tes modules peut servir à tout le monde, propose-le aussi en PR sur ce dépôt : je l'intégrerai volontiers.
 
 <sub>Licence [MIT](LICENSE) © 2026 Otterwise Solutions — fais-en ce que tu veux, en gardant la mention de licence. 🦦</sub>
