@@ -2,9 +2,9 @@ import SwiftUI
 
 /// Onglet Développeur.
 /// ┌───────────────────────────────────────────────┐
-/// │ (EcotterCube ✓) (RoYaL63)     commits : A. M. │  profil GitHub, toujours là
+/// │ (perso ✓) (travail)        commits : Camille  │  profil GitHub, toujours là
 /// │ [Projets] [Connexions] [Outils]             ↻ │
-/// │ OtterIsland            ⚠ dépôt de RoYaL63  ⌨ ↗ │  la vue choisie, qui défile
+/// │ mon-site               ⚠ dépôt de travail  ⌨ ↗ │  la vue choisie, qui défile
 /// └───────────────────────────────────────────────┘
 ///
 /// Le profil reste en haut des trois vues : c'est la question qu'on se pose

@@ -23,6 +23,12 @@ mode présentateur, agenda, musique… et une petite loutre de compagnie.
 
 ---
 
+> ### 🍱 Coup de projecteur : [Bento](https://github.com/ProjetsElodie/Bento), par [@ProjetsElodie](https://github.com/ProjetsElodie)
+>
+> Un fork d'OtterIsland **sans encoche** : un panneau qui se déroule depuis la barre des menus, avec sa propre mascotte. Si l'île n'est pas ton truc, [va voir Bento](https://github.com/ProjetsElodie/Bento).
+>
+> Plusieurs fonctions d'OtterIsland viennent de ce fork : le **pense-bête et ses alarmes**, le **réveil avant un rendez-vous**, la **santé de la batterie**, le **suivi de Cowork** et le **lien de visio** retrouvé dans le lieu d'un évènement. Merci !
+
 ## Communauté et soutien
 
 🦦 **Rejoignez-moi sur la [communauté Cube](https://ressources.cube.fr/l/j4nb7bn)** pour échanger ou co-construire des apps.
@@ -45,7 +51,7 @@ mode présentateur, agenda, musique… et une petite loutre de compagnie.
 - [Fonctionnalités](#fonctionnalités)
   - [L'île](#lîle) · [La loutre de compagnie](#la-loutre-de-compagnie) · [Contrôles](#contrôles--luminosité-de-chaque-écran-anti-veille-micro) · [Presse-papier](#presse-papier) · [Captures d'écran](#captures-décran) · [Moniteur](#moniteur)
   - [Live — mode présentateur](#live--mode-présentateur) · [Nettoyage du clavier](#nettoyage-du-clavier)
-  - [Agenda, pense-bête, musique, étagère, miroir, Pomodoro](#agenda-pense-bête-musique-étagère-miroir-pomodoro) · [Raccourcis et barre des menus](#raccourcis-et-barre-des-menus) · [Assistants IA](#assistants-ia--claude-code-cowork-et-codex) · [Développeur](#développeur--profils-github-projets-connexions)
+  - [Agenda, pense-bête, musique, étagère, miroir, Pomodoro](#agenda-pense-bête-musique-étagère-miroir-pomodoro) · [Raccourcis et barre des menus](#raccourcis-et-barre-des-menus) · [Assistants IA](#assistants-ia--claude-code-cowork-et-codex) · [Développeur](#développeur--profils-github-projets-connexions) · [OtterScreen](#otterscreen--fonds-décran-animés)
 - [Autorisations macOS](#autorisations-macos)
 - [Confidentialité : clés, comptes, données personnelles](#confidentialité--clés-comptes-données-personnelles)
 - [Mettre à jour · désinstaller](#mettre-à-jour--désinstaller)
@@ -73,8 +79,15 @@ mode présentateur, agenda, musique… et une petite loutre de compagnie.
    - **Calendriers / Rappels** : agenda et prochain rendez-vous.
    - **Caméra** : le miroir.
    - **Automatisation** : piloter Spotify ou Musique.
-   - Rien d'autre : pas d'enregistrement de l'écran, pas de micro, pas de localisation.
+   - **Position** (approximative) : seulement si tu demandes aux fonds d'écran de suivre le vrai lever du soleil.
+   - Rien d'autre : pas d'enregistrement de l'écran, pas de micro.
 6. **Mises à jour** : Réglages de l'app › Mise à jour › **Installer et redémarrer**. Le déblocage de l'étape 3 n'est plus à refaire.
+
+### En option : OtterScreen, à part
+
+Les fonds d'écran animés sont **déjà dans OtterIsland** : coche l'onglet OtterScreen dans **Réglages › Fonctionnalités**, il n'y a rien d'autre à installer ([détails](#otterscreen--fonds-décran-animés)).
+
+Si tu ne veux que les fonds d'écran, sans l'île, [OtterScreen](https://github.com/RoYaL63/OtterScreen) est une petite app de barre des menus qui s'installe séparément. Les deux peuvent cohabiter : une seule affiche le fond à la fois, et tu choisis laquelle.
 
 Le code est sous licence MIT : forks, idées et retours bienvenus, ici ou dans les [issues GitHub](https://github.com/RoYaL63/OtterIsland/issues). Je suis preneur de tous vos retours, surtout sur le mode Live si vous faites des démos ou des formations.
 
@@ -202,11 +215,29 @@ Pour tes propres scripts, l'**inbox par dossier** reste disponible : voir [docs/
 Un onglet pour celles et ceux qui codent, **décoché au départ** : active-le dans **Réglages › Fonctionnalités**.
 
 - **Profil GitHub**, toujours en haut : une pastille par compte connecté à la ligne de commande de GitHub (`gh`), le compte actif en couleur. Un clic bascule (`gh auth switch`) : tes prochaines commandes `gh`, et tes `git push` en HTTPS si `gh` gère tes identifiants git, partent du bon compte. OtterIsland ne lit ni ne stocke aucun jeton : tout reste dans le trousseau, géré par `gh`.
-- **Projets** : les dossiers où tu as lancé Claude Code et les dépôts de `~/Developer`, `~/Projects`…, les plus récents d'abord. Un bouton ouvre un terminal dans le dossier (Terminal, iTerm, Warp, Ghostty… au choix dans les réglages), un autre la page du dépôt, un troisième ses demandes de fusion. Quand un dépôt appartient à un de tes comptes qui n'est **pas** le profil actif, la ligne le signale et bascule d'un clic — fini le push refusé parce qu'on était sur l'autre compte.
+- **Projets** : les dossiers où tu as lancé Claude Code, les dépôts de `~/Developer`, `~/Projects`, `~/Code`… et ceux des dossiers que tu ajoutes dans **Réglages › Fonctionnalités**, les plus récents d'abord. Un bouton ouvre un terminal dans le dossier (Terminal, iTerm, Warp, Ghostty… au choix dans les réglages), un autre la page du dépôt, un troisième ses demandes de fusion. Quand un dépôt appartient à un de tes comptes qui n'est **pas** le profil actif, la ligne le signale et bascule d'un clic — fini le push refusé parce qu'on était sur l'autre compte.
 - **Connexions** : les **serveurs locaux** en écoute (ton `npm run dev`, un Django, une base de données), avec le dossier d'où ils tournent, un bouton pour les ouvrir dans le navigateur et un autre pour les arrêter (deux clics, pour éviter l'accident) ; et les **hôtes SSH** de `~/.ssh/config`, avec un voyant quand une session est ouverte et un bouton pour s'y connecter.
 - **Outils** : les versions de git, gh, node, npm, pnpm, bun, deno, python, swift, go, cargo, docker et Homebrew installés.
 
-Aucune autorisation requise. Seuls les noms d'hôtes et d'utilisateurs de `~/.ssh/config` sont lus, jamais les clés.
+Aucune autorisation requise. Seuls les noms d'hôtes et d'utilisateurs de `~/.ssh/config` sont lus, jamais les clés. Rien de ce que l'onglet affiche (comptes, projets, hôtes) n'est enregistré par OtterIsland ni envoyé où que ce soit : tout est relu sur ton Mac à chaque affichage.
+
+### OtterScreen : fonds d'écran animés
+
+[OtterScreen](https://github.com/RoYaL63/OtterScreen) anime le fond d'écran avec des décors qui passent du jour à la nuit. OtterIsland embarque son moteur : l'onglet **OtterScreen** (vagues), **décoché au départ**, le pilote depuis l'île, sans icône de plus dans la barre des menus. L'app OtterScreen reste disponible à part, pour qui ne veut que les fonds d'écran.
+
+- **Décors** : un clic sur une vignette télécharge le décor (son poids est écrit dessus) puis l'affiche sur tous les écrans. Les décors ne sont pas dans l'app : ils viennent du dépôt OtterScreen et sont rangés dans `~/Library/Application Support/OtterScreen`. Clic droit : supprimer du Mac.
+- **Mises à jour** : quand un décor a été refait, un **point orange** apparaît sur sa vignette et sur l'onglet, et « Mettre à jour » télécharge la nouvelle version. Les nouveaux décors publiés apparaissent tout seuls dans la liste, sans mettre OtterIsland à jour.
+- **Animé ou Fixe**, **Auto, Jour ou Nuit** : en Auto, le décor fond du jour à la nuit à l'aube et au crépuscule (horaires dans **Réglages › Fonctionnalités**), ou avec le vrai lever et coucher du soleil si tu actives **Soleil**.
+- **Sobre** : la vidéo se met en pause dès qu'aucun écran ne laisse voir le bureau, en veille et en mode économie d'énergie.
+
+Rien n'est téléchargé, ni même demandé au réseau, tant que tu n'as pas ouvert l'onglet.
+
+**Un seul gère le fond.** Si l'app OtterScreen est installée aussi, une seule des deux affiche le fond animé, pour ne pas faire tourner deux vidéos l'une sur l'autre :
+
+- l'app OtterScreen l'affiche déjà : l'onglet indique « Géré par l'app OtterScreen » et l'île ne démarre rien. **Gérer ici** fait passer le fond dans l'île : l'app se ferme, son icône quitte la barre des menus et elle ne s'ouvre plus à la connexion ;
+- l'île l'affiche et tu ouvres l'app OtterScreen : elle demande qui doit gérer le fond, et l'autre cède.
+
+**OtterScreen à part (facultatif).** Pour n'avoir que les fonds d'écran, sans l'île : [OtterScreen](https://github.com/RoYaL63/OtterScreen) est une petite app de barre des menus, à installer séparément. Avec OtterIsland, elle n'est pas nécessaire.
 
 ## Autorisations macOS
 
@@ -220,9 +251,10 @@ OtterIsland ne demande une autorisation **qu'au moment où une fonction en a bes
 | **Caméra** | Afficher l'image de la caméra | Miroir | … › Caméra |
 | **Automatisation** (Spotify, Musique, System Events) | Lire le morceau en cours, piloter la lecture, demander un redémarrage | Musique, bouton « Redémarrer » du Moniteur | … › Automatisation |
 | **Notifications** | Te prévenir à l'heure d'une alarme | Pense-bête, alarmes de l'agenda | … › Notifications |
+| **Position** | Calculer le lever et le coucher du soleil, sur le Mac | Bouton « Soleil » de l'onglet OtterScreen | … › Service de localisation |
 | **Ouverture au démarrage** | Se lancer à l'ouverture de session | Réglages › Général | Réglages Système › Général › Ouverture |
 
-**Aucune autre autorisation** : pas d'enregistrement de l'écran, pas de micro (le bouton Micro des Contrôles coupe l'entrée audio sans jamais l'écouter), pas de localisation, pas de contacts.
+**Aucune autre autorisation** : pas d'enregistrement de l'écran, pas de micro (le bouton Micro des Contrôles coupe l'entrée audio sans jamais l'écouter), pas de contacts. La position, si tu l'accordes, n'est ni enregistrée ni envoyée.
 
 > Après une mise à jour, macOS peut décocher une autorisation si l'app n'est pas signée avec une identité stable : décoche puis recoche-la. Les builds officielles sont signées pour l'éviter ([docs/SIGNING.md](docs/SIGNING.md)).
 
@@ -291,7 +323,7 @@ Des utilisateurs adaptent OtterIsland à leur façon de travailler. Voici leurs 
 
 | Fork | Par | Ce qu'il ajoute |
 |---|---|---|
-| [Bento](https://github.com/ProjetsElodie/Bento) | [@ProjetsElodie](https://github.com/ProjetsElodie) | Une version sans encoche : un panneau qui se déroule depuis la barre des menus, sa propre mascotte, et plusieurs modules repris ici — **pense-bête et alarmes**, **santé de la batterie**, **suivi de Cowork**, lien de visio trouvé dans le lieu d'un évènement. Merci ! |
+| [Bento](https://github.com/ProjetsElodie/Bento) | [@ProjetsElodie](https://github.com/ProjetsElodie) | Une version sans encoche : un panneau qui se déroule depuis la barre des menus, sa propre mascotte, et plusieurs modules repris ici — **pense-bête et alarmes**, **réveil avant un rendez-vous**, **santé de la batterie**, **suivi de Cowork**, lien de visio trouvé dans le lieu d'un évènement. Merci ! |
 | *Le tien ici ?* | | |
 
 **Pour ajouter ton fork** : ouvre une PR qui ajoute une ligne à ce tableau (lien vers ton dépôt, ton pseudo GitHub, une phrase sur ce qu'il apporte), ou signale-le dans les [issues](https://github.com/RoYaL63/OtterIsland/issues). Garde-le public pour que d'autres en profitent. Et si un de tes modules peut servir à tout le monde, propose-le aussi en PR sur ce dépôt : je l'intégrerai volontiers.

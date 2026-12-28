@@ -1,10 +1,12 @@
 import SwiftUI
+import OtterScreenKit
 
 /// Page « Fonctionnalités » : ce que l'île affiche, et dans quel ordre.
 /// Onglets (visibles, ordre), éléments de l'accueil, options de l'onglet
 /// Musique, bulle de volume, loutre…
 struct FeaturesSettingsView: View {
     @EnvironmentObject var settings: OtterSettings
+    @ObservedObject private var otterScreen = OtterScreenController.shared
 
     var body: some View {
         Form {
@@ -15,7 +17,7 @@ struct FeaturesSettingsView: View {
             } header: {
                 Text("Onglets de l'île")
             } footer: {
-                caption("Décoche un onglet pour le retirer de la barre ; les flèches le déplacent. Le presse-papier (⌥V) et l'étagère (fichier glissé sur l'encoche) restent accessibles même masqués. L'onglet Assistants IA n'apparaît que si un assistant est suivi, l'onglet Raccourcis que s'il est activé (Réglages › Raccourcis et barre). L'onglet Développeur est décoché au départ. S'il y a plus d'onglets que de place, une flèche › affiche la suite.")
+                caption("Décoche un onglet pour le retirer de la barre ; les flèches le déplacent. Le presse-papier (⌥V) et l'étagère (fichier glissé sur l'encoche) restent accessibles même masqués. L'onglet Assistants IA n'apparaît que si un assistant est suivi, l'onglet Raccourcis que s'il est activé (Réglages › Raccourcis et barre). Les onglets Développeur et OtterScreen sont décochés au départ. S'il y a plus d'onglets que de place, une flèche › affiche la suite.")
             }
 
             Section {
@@ -39,11 +41,55 @@ struct FeaturesSettingsView: View {
                         Text(terminal.name).tag(terminal.bundleID)
                     }
                 }
+                ForEach(settings.developerProjectFolders, id: \.self) { folder in
+                    HStack {
+                        Label((folder as NSString).abbreviatingWithTildeInPath, systemImage: "folder")
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        Spacer()
+                        Button {
+                            settings.developerProjectFolders.removeAll { $0 == folder }
+                        } label: {
+                            Image(systemName: "minus.circle")
+                        }
+                        .buttonStyle(.borderless)
+                        .help("Ne plus chercher de projets dans ce dossier")
+                    }
+                }
+                Button("Ajouter un dossier de projets…") { addProjectFolder() }
             } header: {
                 Text("Onglet Développeur")
             } footer: {
-                caption("Coche l'onglet Développeur ci-dessus pour l'afficher : bascule entre tes comptes GitHub (ceux de gh), projets récents, hôtes SSH, serveurs locaux et versions des outils. Le terminal choisi ici s'ouvre dans le dossier d'un projet. Aucun jeton ni clé n'est lu.")
+                caption("Coche l'onglet Développeur ci-dessus pour l'afficher : bascule entre tes comptes GitHub (ceux de gh), projets récents, hôtes SSH, serveurs locaux et versions des outils. Les projets sont cherchés là où Claude Code a tourné et dans ~/Developer, ~/Projects, ~/Code… : ajoute ici les dossiers où tu ranges les tiens. Le terminal choisi s'ouvre dans le dossier d'un projet. Tout est lu sur ton Mac à l'affichage de l'onglet : aucun compte, jeton ni clé n'est enregistré ou envoyé.")
             }
+
+            Section {
+                Toggle(isOn: Binding(get: { otterScreen.followsSun }, set: { _ in otterScreen.toggleSun() })) {
+                    Text("Suivre le soleil")
+                    Text(otterScreen.followsSun && !otterScreen.status.sunDetail.isEmpty
+                        ? otterScreen.status.sunDetail
+                        : "Le jour et la nuit du décor suivent le lever et le coucher du soleil, d'après la position approximative du Mac.")
+                }
+                ForEach(Schedule.allCases, id: \.self) { schedule in
+                    Picker(schedule.title, selection: Binding(
+                        get: { Int((schedule == .dawn ? otterScreen.dawn : otterScreen.dusk) * 2) },
+                        set: { otterScreen.setHour(Double($0) / 2, for: schedule) }
+                    )) {
+                        ForEach(Array(schedule.choices), id: \.self) { halfHours in
+                            Text(Schedule.range(halfHours)).tag(halfHours)
+                        }
+                    }
+                    // Avec le soleil, ces horaires ne servent que de repli.
+                    .disabled(otterScreen.status.hasPosition)
+                }
+            } header: {
+                Text("Onglet OtterScreen")
+            } footer: {
+                caption(otterScreen.isReady
+                    ? "Coche l'onglet OtterScreen ci-dessus pour l'afficher : fonds d'écran animés, téléchargés depuis le dépôt OtterScreen et mis à jour d'un clic. Sans le soleil, le décor passe au jour à l'aube et à la nuit au crépuscule choisis ici. La position n'est ni enregistrée ni envoyée."
+                    : "Coche l'onglet OtterScreen ci-dessus, puis choisis un décor dans l'île : ces réglages s'activent dès qu'un décor est téléchargé.")
+            }
+            .disabled(!otterScreen.isReady)
 
             Section("Musique") {
                 toggle("Bouton couper le son",
@@ -87,6 +133,19 @@ struct FeaturesSettingsView: View {
                 .help("Déplacer vers la droite dans la barre")
         }
         .buttonStyle(.borderless)
+    }
+
+    private func addProjectFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = true
+        panel.prompt = "Ajouter"
+        panel.message = "Choisis un dossier qui contient tes projets, ou un projet."
+        guard panel.runModal() == .OK else { return }
+        for url in panel.urls where !settings.developerProjectFolders.contains(url.path) {
+            settings.developerProjectFolders.append(url.path)
+        }
     }
 
     private func tabBinding(_ tab: NotchTab) -> Binding<Bool> {

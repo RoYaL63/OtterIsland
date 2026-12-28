@@ -13,6 +13,16 @@ struct NotchRootView: View {
     /// changement de palette pour que tout reprenne la nouvelle couleur.
     @ObservedObject private var appearance = OtterAppearance.shared
 
+    /// Pastilles de la barre d'onglets : des demandes attendent dans l'onglet
+    /// IA, ou des décors d'OtterScreen ont une mise à jour. Elles signalent
+    /// sans prendre la place du reste de l'île.
+    private var tabBadges: Set<NotchTab> {
+        var badges: Set<NotchTab> = []
+        if !viewModel.inbox.requests.isEmpty { badges.insert(.ai) }
+        if viewModel.otterScreenHasUpdates { badges.insert(.otterScreen) }
+        return badges
+    }
+
     private var notchWidth: CGFloat { viewModel.metrics?.notchSize.width ?? 200 }
     private var notchHeight: CGFloat { viewModel.metrics?.notchSize.height ?? 32 }
 
@@ -199,9 +209,7 @@ struct NotchRootView: View {
                         NotchTabBar(
                             selection: $viewModel.selectedTab,
                             maxSlots: tabSlots,
-                            // Pastille sur l'onglet IA : des demandes y attendent,
-                            // sans qu'elles prennent la place du reste de l'île.
-                            badges: viewModel.inbox.requests.isEmpty ? [] : [.ai]
+                            badges: tabBadges
                         )
                     }
                     panel
@@ -298,6 +306,8 @@ struct NotchRootView: View {
                 showBattery: settings.showBattery,
                 onOpenWindow: { viewModel.openMonitorWindow() }
             )
+        case .otterScreen:
+            OtterScreenPanel(screen: viewModel.otterScreen)
         case .developer:
             DeveloperPanel(hub: viewModel.devHub)
         case .shortcuts:
