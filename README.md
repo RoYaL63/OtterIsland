@@ -23,6 +23,12 @@ mode présentateur, agenda, musique… et une petite loutre de compagnie.
 
 ---
 
+> ### 🍱 Coup de projecteur : [Bento](https://github.com/ProjetsElodie/Bento), par [@ProjetsElodie](https://github.com/ProjetsElodie)
+>
+> Un fork d'OtterIsland **sans encoche** : un panneau qui se déroule depuis la barre des menus, avec sa propre mascotte. Si l'île n'est pas ton truc, [va voir Bento](https://github.com/ProjetsElodie/Bento).
+>
+> Plusieurs fonctions d'OtterIsland viennent de ce fork : le **pense-bête et ses alarmes**, le **réveil avant un rendez-vous**, la **santé de la batterie**, le **suivi de Cowork** et le **lien de visio** retrouvé dans le lieu d'un évènement. Merci !
+
 ## Communauté et soutien
 
 🦦 **Rejoignez-moi sur la [communauté Cube](https://ressources.cube.fr/l/j4nb7bn)** pour échanger ou co-construire des apps.
@@ -317,7 +323,7 @@ Des utilisateurs adaptent OtterIsland à leur façon de travailler. Voici leurs 
 
 | Fork | Par | Ce qu'il ajoute |
 |---|---|---|
-| [Bento](https://github.com/ProjetsElodie/Bento) | [@ProjetsElodie](https://github.com/ProjetsElodie) | Une version sans encoche : un panneau qui se déroule depuis la barre des menus, sa propre mascotte, et plusieurs modules repris ici — **pense-bête et alarmes**, **santé de la batterie**, **suivi de Cowork**, lien de visio trouvé dans le lieu d'un évènement. Merci ! |
+| [Bento](https://github.com/ProjetsElodie/Bento) | [@ProjetsElodie](https://github.com/ProjetsElodie) | Une version sans encoche : un panneau qui se déroule depuis la barre des menus, sa propre mascotte, et plusieurs modules repris ici — **pense-bête et alarmes**, **réveil avant un rendez-vous**, **santé de la batterie**, **suivi de Cowork**, lien de visio trouvé dans le lieu d'un évènement. Merci ! |
 | *Le tien ici ?* | | |
 
 **Pour ajouter ton fork** : ouvre une PR qui ajoute une ligne à ce tableau (lien vers ton dépôt, ton pseudo GitHub, une phrase sur ce qu'il apporte), ou signale-le dans les [issues](https://github.com/RoYaL63/OtterIsland/issues). Garde-le public pour que d'autres en profitent. Et si un de tes modules peut servir à tout le monde, propose-le aussi en PR sur ce dépôt : je l'intégrerai volontiers.

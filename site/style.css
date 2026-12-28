@@ -257,3 +257,13 @@ code { font: 500 .9em var(--mono); background: rgba(255,255,255,.08); padding: 2
 
 /* Note sous une liste de points : un peu d air. */
 .row-text .ticks + .small { margin-top: 16px; }
+
+/* Coup de projecteur sur un fork de la communauté. */
+.spotlight { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; align-items: start; margin: 0 0 28px; padding: 28px; border-radius: var(--radius); border: 1px solid rgba(94, 233, 211, 0.32); background: linear-gradient(135deg, rgba(94, 233, 211, 0.12), rgba(94, 233, 211, 0.03)); }
+.spotlight .spotlight-tag { margin: 0 0 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--aqua); }
+.spotlight h3 { margin: 0 0 10px; font-size: 26px; letter-spacing: -0.02em; }
+.spotlight h4 { margin: 0 0 12px; font-size: 17px; }
+.spotlight p { margin: 0; color: #c5d3e0; }
+.spotlight .cta { margin: 20px 0 0; }
+.spotlight .small { margin-top: 14px; }
+@media (max-width: 820px) { .spotlight { grid-template-columns: 1fr; padding: 22px; } }
