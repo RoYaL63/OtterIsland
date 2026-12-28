@@ -55,9 +55,21 @@ struct AppearanceSettingsView: View {
             }
 
             Section {
+                menuBarGallery
+                Picker("Rendu", selection: $appearance.menuBarIcon) {
+                    ForEach(OtterAppearance.MenuBarIcon.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+            } header: {
+                Text("Icône de la barre des menus")
+            } footer: {
+                caption(appearance.menuBarIcon.detail + " Le point des icônes cachées suit le même rendu.")
+            }
+
+            Section {
                 Button("Revenir à l'apparence d'origine") { appearance.reset() }
             } footer: {
-                caption("Style OtterIsland, accent aqua, verre sombre : l'apparence de la première installation.")
+                caption("Style OtterIsland, accent aqua, verre sombre, loutre en verre : l'apparence de la première installation.")
             }
         }
         .formStyle(.grouped)
@@ -135,6 +147,50 @@ struct AppearanceSettingsView: View {
             }
         } header: {
             Text("Forme et profondeur")
+        }
+    }
+
+    /// Les icônes proposées, chacune dessinée comme elle le sera dans la barre
+    /// (même image, même rendu), sur un fond sombre de barre des menus.
+    private var menuBarGallery: some View {
+        HStack(spacing: 8) {
+            ForEach(OtterAppearance.MenuBarGlyph.allCases) { glyph in
+                let selected = appearance.menuBarGlyph == glyph
+                Button {
+                    appearance.menuBarGlyph = glyph
+                } label: {
+                    VStack(spacing: 5) {
+                        menuBarPreview(glyph)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 34)
+                            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color(white: 0.16)))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .strokeBorder(selected ? Color.accentColor : Color.primary.opacity(0.12),
+                                                  lineWidth: selected ? 2 : 1)
+                            )
+                        Text(glyph.title)
+                            .font(.caption)
+                            .foregroundStyle(selected ? .primary : .secondary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(glyph.title)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
+    @ViewBuilder
+    private func menuBarPreview(_ glyph: OtterAppearance.MenuBarGlyph) -> some View {
+        if let image = MenuBarArt.image(glyph, style: appearance.menuBarIcon, accent: NSColor(appearance.accent)) {
+            Image(nsImage: image)
+                .renderingMode(image.isTemplate ? .template : .original)
+                .foregroundStyle(.white)
+        } else {
+            Text("🦦").font(.system(size: 14))
         }
     }
 

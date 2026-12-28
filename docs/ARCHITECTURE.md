@@ -64,10 +64,14 @@ Les autres bascules de l'onglet Contrôles suivent le même principe d'un petit 
 
 ## Icônes cachées de la barre des menus
 
-`MenuBarManager` pose un point dans la barre ; un clic ouvre `MenuBarStripController`, un panneau non activant placé juste sous la barre, qui liste sur une ligne les icônes que macOS a cachées.
+`MenuBarManager` pose un point dans la barre quand macOS cache des icônes (mode « Quand la place manque », par défaut) ; un clic ouvre `MenuBarStripController`, un panneau non activant placé juste sous la barre, qui liste sur une ligne les icônes cachées.
+
+- **Quand montrer le point** : sur macOS 27, macOS pose lui-même un chevron (`menu-bar-overflow-indicator`, chez `MenuBarAgent`) dès qu'une icône ne tient plus. Sa présence est relue à chaque changement d'app, d'écran, et toutes les 15 s : une seule app interrogée, quelques millisecondes. Avant macOS 27, c'est la lecture complète qui répond, aux changements d'app seulement. Le point ne s'efface que 10 s après la fin du débordement.
+- **Place du point** : macOS cache d'abord les icônes les plus à gauche, et c'est là qu'il range une nouvelle venue. Le point est donc créé tout à droite (`NSStatusItem Preferred Position` écrit avant sa création), et sa place est gardée par l'app, macOS l'oubliant quand l'icône est retirée.
 
 - **Lecture** (`MenuBarScanner`) : depuis macOS 26, les icônes ne sont plus des fenêtres énumérables par `CGWindowList` (un seul processus, `MenuBarAgent`, dessine la barre). On passe donc par l'Accessibilité : l'attribut `AXExtrasMenuBar` de chaque app en cours donne ses icônes et leur cadre. Celles du système sont enveloppées dans un groupe qu'il faut ouvrir pour atteindre le vrai `AXMenuBarItem`. Les apps sont interrogées en parallèle hors du fil principal, avec un délai court pour ne pas attendre une app figée (environ 0,3 s pour une centaine d'apps).
-- **Verdict** : une icône est dite cachée si son cadre est hors de tout écran, commence avant le bord droit de l'encoche, ou chevauche les menus de l'app au premier plan. Les positions sont celles de l'écran dont la barre est active.
+- **Icônes retirées (macOS 27)** : une icône qui ne tient plus disparaît de l'`AXExtrasMenuBar` de son app. Son emplacement reste lisible dans la fenêtre que `MenuBarAgent` tient pour chaque écran : un groupe par icône, les cachées empilées à gauche du chevron, dont l'enfant porte le PID de l'app. Pour en ouvrir une, on déplie le chevron (`AXPress`), on attend que l'app expose à nouveau l'icône, puis on appuie dessus. Limite de macOS : au-delà de ce que la barre dépliée peut montrer (une cinquantaine d'icônes sur un écran large), le reste n'est exposé nulle part.
+- **Verdict** : une icône est dite cachée si son cadre est à gauche du chevron, hors de tout écran, commence avant le bord droit de l'encoche, ou chevauche les menus de l'app au premier plan. Les positions sont celles de l'écran dont la barre est active.
 - **Clic** : `AXPress` sur l'élément, après avoir refermé la rangée. Repli sur un vrai clic pour les rares icônes sans action, si elles sont à l'écran.
 - **Diagnostic** : clic droit sur le point › « Copier le diagnostic » met dans le presse-papier le relevé complet (cadre et verdict de chaque icône), à joindre à un signalement.
 

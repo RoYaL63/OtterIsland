@@ -60,6 +60,63 @@ final class OtterAppearance: ObservableObject {
         }
     }
 
+    /// Le dessin qui représente OtterIsland dans la barre des menus.
+    enum MenuBarGlyph: String, CaseIterable, Identifiable {
+        case otter, paw, fish, waves, drop, island
+
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .otter: return "Loutre"
+            case .paw: return "Empreinte"
+            case .fish: return "Poisson"
+            case .waves: return "Vagues"
+            case .drop: return "Goutte"
+            case .island: return "Île"
+            }
+        }
+
+        /// Symbole du système (`nil` pour la loutre, dessinée d'après l'emoji).
+        /// `filled` : la variante pleine, quand elle existe.
+        func symbol(filled: Bool) -> String? {
+            switch self {
+            case .otter: return nil
+            case .paw: return filled ? "pawprint.fill" : "pawprint"
+            case .fish: return filled ? "fish.fill" : "fish"
+            case .waves: return "water.waves"
+            case .drop: return filled ? "drop.fill" : "drop"
+            case .island: return filled ? "capsule.fill" : "capsule"
+            }
+        }
+    }
+
+    /// Rendu de l'icône (et du point) dans la barre des menus. Vaut pour
+    /// tous les styles : la barre appartient à macOS, pas au verre de l'île.
+    enum MenuBarIcon: String, CaseIterable, Identifiable {
+        /// Liseré fin et corps translucide pour la loutre ; symbole plein sinon.
+        case glass
+        /// Au trait, l'intérieur transparent.
+        case outline
+        /// L'emoji 🦦 tel quel, ou le symbole en couleur d'accent ; le point aussi.
+        case color
+
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .glass: return "Verre"
+            case .outline: return "Contour"
+            case .color: return "Couleur"
+            }
+        }
+        var detail: String {
+            switch self {
+            case .glass: return "Un liseré fin et un corps translucide pour la loutre, une forme pleine pour les autres icônes. macOS la colore comme les icônes voisines, en clair ou en sombre selon la barre."
+            case .outline: return "Au trait, l'intérieur transparent. macOS la colore comme les icônes voisines."
+            case .color: return "L'emoji 🦦 en couleur, ou l'icône dans la couleur d'accentuation, quel que soit le fond."
+            }
+        }
+    }
+
     /// Accents proposés. `system` suit la couleur d'accentuation de macOS
     /// (Réglages Système › Apparence).
     static let accentPresets: [(name: String, hex: String)] = [
@@ -95,6 +152,8 @@ final class OtterAppearance: ObservableObject {
         static let rim = 1.0
         static let tileIntensity = 1.0
         static let accentGradient = true
+        static let menuBarIcon = MenuBarIcon.glass
+        static let menuBarGlyph = MenuBarGlyph.otter
     }
 
     @Published var style: Style { didSet { defaults.set(style.rawValue, forKey: Keys.style) } }
@@ -106,6 +165,9 @@ final class OtterAppearance: ObservableObject {
     /// Multiplicateur du voile de lisibilité sous le texte (1 = d'origine).
     @Published var readability: Double { didSet { defaults.set(readability, forKey: Keys.readability) } }
     @Published var material: Material { didSet { defaults.set(material.rawValue, forKey: Keys.material) } }
+
+    @Published var menuBarGlyph: MenuBarGlyph { didSet { defaults.set(menuBarGlyph.rawValue, forKey: Keys.menuBarGlyph) } }
+    @Published var menuBarIcon: MenuBarIcon { didSet { defaults.set(menuBarIcon.rawValue, forKey: Keys.menuBarIcon) } }
 
     // Réglages avancés (style Personnalisé)
     /// Arrondi des coins bas de l'île ouverte.
@@ -145,6 +207,8 @@ final class OtterAppearance: ObservableObject {
         rim = defaults.object(forKey: Keys.rim) as? Double ?? Default.rim
         tileIntensity = defaults.object(forKey: Keys.tileIntensity) as? Double ?? Default.tileIntensity
         accentGradient = defaults.object(forKey: Keys.accentGradient) as? Bool ?? Default.accentGradient
+        menuBarGlyph = MenuBarGlyph(rawValue: defaults.string(forKey: Keys.menuBarGlyph) ?? "") ?? Default.menuBarGlyph
+        menuBarIcon = MenuBarIcon(rawValue: defaults.string(forKey: Keys.menuBarIcon) ?? "") ?? Default.menuBarIcon
         showAdvanced = defaults.bool(forKey: Keys.showAdvanced)
         if let saved = Style(rawValue: defaults.string(forKey: Keys.style) ?? "") {
             style = saved
@@ -183,6 +247,8 @@ final class OtterAppearance: ObservableObject {
         glassOpacity = Default.glassOpacity
         readability = Default.readability
         material = Default.material
+        menuBarIcon = Default.menuBarIcon
+        menuBarGlyph = Default.menuBarGlyph
         resetAdvanced()
     }
 
@@ -274,5 +340,7 @@ final class OtterAppearance: ObservableObject {
         static let opacity = "appearanceGlassOpacity"
         static let readability = "appearanceReadability"
         static let material = "appearanceMaterial"
+        static let menuBarIcon = "appearanceMenuBarIcon"
+        static let menuBarGlyph = "appearanceMenuBarGlyph"
     }
 }
