@@ -87,19 +87,18 @@ struct ShortcutsSettingsView: View {
     private var menuBarSection: some View {
         Section {
             Toggle(isOn: $settings.menuBarManagerEnabled) {
-                Text("Flèche pour plier la barre des menus")
-                Text("Quand une app a un long menu, macOS cache sans prévenir les icônes de droite qui ne tiennent plus. Avec la flèche, c'est toi qui choisis celles qui peuvent disparaître.")
+                Text("Point pour afficher les icônes cachées")
+                Text("Quand une app a un long menu ou que l'encoche prend la place, macOS cache sans prévenir les icônes de droite qui ne tiennent plus. Un clic sur le point les déroule sur une ligne, juste sous la barre des menus.")
             }
             if settings.menuBarManagerEnabled {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Mode d'emploi").font(.callout.weight(.semibold))
-                    step(1, "Deux éléments sont apparus dans la barre des menus, à gauche de la loutre : une flèche › et un trait │.")
-                    step(2, "Maintiens ⌘ et glisse, à gauche du trait │, les icônes que tu veux pouvoir cacher.")
-                    step(3, "Clique sur la flèche : tout ce qui est à gauche du trait disparaît. Reclique (‹) pour le faire revenir, ou passe par l'onglet Raccourcis de l'île.")
-                    caption("Le trait doit rester à gauche de la flèche : sinon OtterIsland refuse de plier, pour ne jamais cacher la flèche elle-même. Clic droit sur la flèche : ce mode d'emploi.")
+                    step(1, "Un point de couleur est apparu dans la barre des menus, à gauche de la loutre. Garde-le tout à droite (maintiens ⌘ et glisse-le) pour qu'il ne soit jamais caché lui-même.")
+                    step(2, "Clique dessus : les icônes cachées s'affichent sur une ligne, juste en dessous. Clique sur l'une d'elles pour ouvrir son menu.")
+                    step(3, "Le bouton ⋯ au bout de la ligne montre toutes les icônes, pas seulement les cachées.")
+                    caption("Demande l'autorisation Accessibilité, pour lire la liste des icônes et cliquer dessus à ta place. La ligne s'ouvre aussi depuis l'onglet Raccourcis de l'île. Clic droit sur le point : mode d'emploi et diagnostic.")
                 }
-                Toggle("Replier au lancement d'OtterIsland", isOn: $settings.menuBarCollapseAtLaunch)
-                Picker("Replier tout seul", selection: $settings.menuBarAutoCollapseDelay) {
+                Picker("Refermer toute seule", selection: $settings.menuBarAutoCollapseDelay) {
                     Text("Jamais").tag(0.0)
                     Text("Après 10 s").tag(10.0)
                     Text("Après 15 s").tag(15.0)

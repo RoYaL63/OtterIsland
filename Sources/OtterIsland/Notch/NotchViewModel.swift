@@ -8,7 +8,7 @@ import Combine
 final class NotchViewModel: ObservableObject {
     @Published var isExpanded = false
     /// Une app est en plein écran sur l'écran de l'île, qui n'a pas d'encoche :
-    /// l'onglet 🦦 s'efface et l'île ne s'ouvre plus d'elle-même, pour ne pas
+    /// la pastille 🦦 s'efface et l'île ne s'ouvre plus d'elle-même, pour ne pas
     /// passer par-dessus un film (voir `FullscreenDetector`).
     @Published var fullscreenHidden = false
     @Published var metrics: NotchMetrics?
@@ -32,22 +32,66 @@ final class NotchViewModel: ObservableObject {
     /// Budget vertical au pire cas — barre d'onglets 30, tuiles du haut 132 (le
     /// mini calendrier à 6 semaines commande), tuile du bas 38, écarts 17,
     /// chrome haut/bas 52. Soit 269 : les 7 pt restants sont la marge.
+    ///
+    /// Sur un écran SANS encoche, l'île flotte : la carte est décollée du bord
+    /// de l'écran (`floatingTopInset`) et arrondie sur ses quatre coins. Elle
+    /// n'a plus de découpe à contourner, donc plus de bandeau vide en haut :
+    /// le contenu garde exactement la même place (232 pt de haut) dans une
+    /// carte de 262 pt au lieu de 276.
     var expandedSize: CGSize {
         // En Live, l'île ne montre que la barre d'outils : plus large, bien
         // moins haute, pour couvrir le moins possible de l'écran partagé.
         if live.isActive && liveDetour == nil {
-            return CGSize(width: 560, height: notchHeight + 112)
+            return CGSize(width: 560, height: topChrome + 104)
         }
         let dropOffset = settings.dropOffset(for: currentScreenID ?? "")
-        return CGSize(width: 420, height: 276 + CGFloat(dropOffset))
+        return CGSize(width: 420, height: (isFloating ? topChrome + 244 : 276) + CGFloat(dropOffset))
+    }
+
+    /// L'écran de l'île n'a pas d'encoche : elle y est une pastille flottante
+    /// repliée, une carte flottante dépliée.
+    var isFloating: Bool { metrics?.hasRealNotch == false }
+
+    /// Écart entre le bord haut de l'écran et la carte flottante dépliée.
+    static let floatingTopInset: CGFloat = 6
+
+    /// Distance entre le haut de l'île et son contenu déplié : la hauteur de
+    /// l'encoche à contourner, ou la marge de la carte flottante.
+    var topChrome: CGFloat {
+        isFloating ? Self.floatingTopInset + 12 : notchHeight + 8
+    }
+
+    /// Ce que la pastille flottante affiche à côté de la loutre (réglable).
+    var activity: IslandActivity? {
+        guard isFloating, settings.pillActivityEnabled else { return nil }
+        if pomodoro.isRunning { return .pomodoro }
+        if settings.musicFollow, nowPlaying.current?.isPlaying == true { return .music }
+        return nil
     }
 
     /// Taille repliée : l'encoche, Live ou non. Le témoin ● LIVE vit dans la
     /// barre des menus (sur la loutre) : un « menton » sous l'encoche
     /// recouvrait le haut des onglets de Chrome, et viser un onglet ouvrait
     /// la barre du Live à la place.
+    /// Sans encoche, c'est l'emplacement de la pastille, qui s'élargit quand
+    /// elle porte une activité.
     var collapsedSize: CGSize {
-        metrics?.notchSize ?? CGSize(width: 200, height: 32)
+        guard let size = metrics?.notchSize else { return CGSize(width: 200, height: 32) }
+        return CGSize(width: size.width + (activity?.extraWidth ?? 0), height: size.height)
+    }
+
+    /// Rect écran de l'île repliée (ancrée en haut au centre). C'est la zone
+    /// que surveillent le survol et la molette : elle doit suivre la largeur
+    /// réellement dessinée, pas seulement celle de l'encoche.
+    var collapsedRect: CGRect? {
+        guard let metrics else { return nil }
+        let size = collapsedSize
+        return CGRect(
+            x: metrics.screenFrame.midX - size.width / 2,
+            y: metrics.screenFrame.maxY - size.height,
+            width: size.width,
+            height: size.height
+        )
     }
 
     private var notchHeight: CGFloat { metrics?.notchSize.height ?? 32 }
@@ -60,6 +104,8 @@ final class NotchViewModel: ObservableObject {
     let nowPlaying = AppleScriptNowPlaying()
     let calendar = CalendarProvider()
     let shelf = ShelfModel()
+    /// Pense-bête : notes à cocher et réveils (onglet Pense-bête, Agenda).
+    let memos = MemoStore()
     let volume = VolumeMonitor()
     /// Construit dans `init` : il lit ses durées dans les réglages.
     let pomodoro: PomodoroTimer
@@ -67,6 +113,15 @@ final class NotchViewModel: ObservableObject {
     let screenshot = ScreenshotWatcher()
     let keyboardLocker = KeyboardLocker()
     let memory = MemoryMonitor()
+    /// Onglet Contrôles : luminosité de chaque écran, anti-veille, micro,
+    /// apparence. Rien ne tourne tant que l'onglet n'est pas affiché.
+    let displays = DisplayBrightnessController()
+    let keepAwake = KeepAwake()
+    let microphone = MicrophoneMute()
+    let systemAppearance = SystemAppearance()
+    /// Onglet Développeur : profils GitHub, projets, connexions. Ne lit rien
+    /// tant que l'onglet n'est pas affiché.
+    let devHub = DevHub()
     /// Relevé CPU / thermique de l'onglet Moniteur. Ne tourne que pendant que
     /// l'onglet est affiché (voir `MonitorPanel`).
     let systemMonitor = SystemMonitor()
@@ -142,6 +197,7 @@ final class NotchViewModel: ObservableObject {
             .store(in: &cancellables)
         wireMood()
         wireCelebrations()
+        wireMemos()
         wireInboxBadge()
         wireHUD()
         wireScreenshot()
@@ -286,6 +342,19 @@ final class NotchViewModel: ObservableObject {
                 self?.otterEvent = OtterEventToken(event: .celebrate)
             }
             .store(in: &cancellables)
+    }
+
+    /// Un réveil du Pense-bête sonne : la loutre réagit et l'île s'ouvre sur
+    /// le Pense-bête, pour voir de quoi il s'agit (sauf pendant un Live, où
+    /// l'on ne couvre pas l'écran partagé).
+    private func wireMemos() {
+        memos.onAlarm = { [weak self] _ in
+            guard let self else { return }
+            self.otterEvent = OtterEventToken(event: .alarm)
+            guard !self.live.isActive, self.settings.visibleTabs.contains(.memos) else { return }
+            self.selectedTab = .memos
+            self.setExpanded(true)
+        }
     }
 
     /// Affiche un HUD de volume à chaque changement (en ignorant la valeur initiale).

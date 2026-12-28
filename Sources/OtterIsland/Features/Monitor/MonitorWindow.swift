@@ -58,6 +58,7 @@ enum MonitorSection: String, CaseIterable, Identifiable {
     case diagnosis = "Diagnostic"
     case memory = "Mémoire"
     case heat = "Chaleur"
+    case battery = "Batterie"
     case apps = "Applications"
     case history = "Historique"
 
@@ -77,6 +78,11 @@ struct MonitorWindowView: View {
     @State private var expanded: pid_t?
     @State private var savedReport: URL?
 
+    /// Pas d'onglet Batterie sur un Mac de bureau.
+    private var sections: [MonitorSection] {
+        MonitorSection.allCases.filter { $0 != .battery || battery.hasBattery }
+    }
+
     private var findings: [HealthAdvisor.Finding] {
         HealthAdvisor.findings(monitor: monitor, memory: memory, battery: battery,
                                history: settings.monitorHistoryEnabled ? history : nil)
@@ -86,7 +92,7 @@ struct MonitorWindowView: View {
         VStack(spacing: 0) {
             header
             Picker("", selection: $section) {
-                ForEach(MonitorSection.allCases) { Text($0.rawValue).tag($0) }
+                ForEach(sections) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -101,6 +107,8 @@ struct MonitorWindowView: View {
                     MonitorMemoryView(monitor: monitor, memory: memory)
                 case .heat:
                     MonitorHeatView(monitor: monitor, battery: battery)
+                case .battery:
+                    MonitorBatteryView(battery: battery)
                 case .apps:
                     list
                 case .history:

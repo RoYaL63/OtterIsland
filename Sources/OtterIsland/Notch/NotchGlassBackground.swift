@@ -19,6 +19,9 @@ struct NotchGlassBackground: View {
     let topHeight: CGFloat
     let bottomRadius: CGFloat
     let isExpanded: Bool
+    /// Île flottante (écran sans encoche) : capsule ou carte arrondie sur ses
+    /// quatre coins, voir `NotchShape.isFloating`.
+    var isFloating = false
 
     /// « Réduire la transparence » (doc Adopting Liquid Glass) : repli en noir
     /// quasi opaque, sans matériau.
@@ -28,7 +31,7 @@ struct NotchGlassBackground: View {
     @ObservedObject private var appearance = OtterAppearance.shared
 
     private var shape: NotchShape {
-        NotchShape(topWidth: topWidth, topHeight: topHeight, bottomRadius: bottomRadius)
+        NotchShape(topWidth: topWidth, topHeight: topHeight, bottomRadius: bottomRadius, isFloating: isFloating)
     }
 
     /// Plancher de lisibilité. Le verre adaptatif s'éclaircit selon ce qui passe
@@ -50,10 +53,12 @@ struct NotchGlassBackground: View {
         Group {
             if reduceTransparency {
                 shape.fill(Color.black.opacity(0.96))
-            } else if appearance.adaptive && !isExpanded {
+            } else if appearance.adaptive && !isExpanded && !isFloating {
                 // Style Système : repliée, l'île reste NOIRE quel que soit le
                 // mode — elle prolonge l'encoche physique de l'écran, qui ne
-                // devient pas claire en mode clair.
+                // devient pas claire en mode clair. Sans encoche à prolonger,
+                // la pastille flottante reste en verre, comme la barre des
+                // menus qui l'entoure.
                 shape.fill(Color.black)
             } else {
                 Color.clear
@@ -61,6 +66,9 @@ struct NotchGlassBackground: View {
                     .overlay(shape.fill(scrim))
             }
         }
-        .overlay(SpecularRim(shape: shape, strength: isExpanded ? appearance.effectiveRim : 0))
+        // Repliée sur une vraie encoche, rien ne doit briller. La pastille
+        // flottante, elle, garde une tranche discrète : c'est ce liseré qui la
+        // fait lire comme une goutte de verre posée dans la barre des menus.
+        .overlay(SpecularRim(shape: shape, strength: isExpanded ? appearance.effectiveRim : (isFloating ? 0.5 * appearance.effectiveRim : 0)))
     }
 }

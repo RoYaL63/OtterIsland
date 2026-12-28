@@ -6,6 +6,8 @@ struct NotchRootView: View {
     @ObservedObject var viewModel: NotchViewModel
     @EnvironmentObject var settings: OtterSettings
     @State private var isFileDragTargeted = false
+    /// Pointeur posé sur la pastille flottante, avant qu'elle s'ouvre.
+    @State private var isPillHovered = false
     /// Palette personnalisée (Réglages › Apparence). Les vues lisent
     /// `Otter.accent` sans l'observer : l'île se reconstruit à chaque
     /// changement de palette pour que tout reprenne la nouvelle couleur.
@@ -16,6 +18,26 @@ struct NotchRootView: View {
 
     private var currentWidth: CGFloat { viewModel.isExpanded ? viewModel.expandedSize.width : viewModel.collapsedSize.width }
     private var currentHeight: CGFloat { viewModel.isExpanded ? viewModel.expandedSize.height : viewModel.collapsedSize.height }
+
+    // Île flottante (écran sans encoche). Le verre ne remplit pas tout son
+    // emplacement : repliée, la pastille flotte au milieu de la barre des
+    // menus ; dépliée, la carte est décollée du bord de l'écran. Rayon et
+    // marges sont animés avec le reste, donc la capsule se déroule en carte.
+    private var isFloating: Bool { viewModel.isFloating }
+
+    private var glassTopInset: CGFloat {
+        guard isFloating else { return 0 }
+        return viewModel.isExpanded ? NotchViewModel.floatingTopInset : NotchMetrics.pillMargin
+    }
+
+    private var glassBottomInset: CGFloat {
+        isFloating && !viewModel.isExpanded ? NotchMetrics.pillMargin : 0
+    }
+
+    private var glassRadius: CGFloat {
+        if viewModel.isExpanded { return CGFloat(appearance.effectiveCornerRadius) }
+        return isFloating ? (notchHeight - 2 * NotchMetrics.pillMargin) / 2 : 10
+    }
 
     var body: some View {
         VStack(spacing: 8) {
@@ -50,12 +72,18 @@ struct NotchRootView: View {
             NotchGlassBackground(
                 topWidth: viewModel.metrics?.hasRealNotch == true ? notchWidth : nil,
                 topHeight: notchHeight,
-                bottomRadius: viewModel.isExpanded ? CGFloat(appearance.effectiveCornerRadius) : 10,
-                isExpanded: viewModel.isExpanded
+                bottomRadius: glassRadius,
+                isExpanded: viewModel.isExpanded,
+                isFloating: isFloating
             )
             // L'ombre décolle la carte du bureau : sans elle, un verre clair se
             // confond avec le fond d'écran au lieu de flotter au-dessus.
             .shadow(color: .black.opacity(viewModel.isExpanded ? appearance.effectiveShadow : 0), radius: 18, y: 9)
+            .padding(.top, glassTopInset)
+            .padding(.bottom, glassBottomInset)
+            // La pastille enfle un rien sous le pointeur : elle répond avant
+            // de s'ouvrir, au lieu de rester inerte pendant le délai de survol.
+            .scaleEffect(isPillHovered && !viewModel.isExpanded ? 1.06 : 1)
 
             if viewModel.isExpanded {
                 // Le contenu émerge du verre : fondu + très légère dilatation
@@ -67,6 +95,9 @@ struct NotchRootView: View {
             }
         }
         .frame(width: currentWidth, height: currentHeight)
+        // La pastille s'élargit et se resserre avec son activité (minuteur,
+        // musique), dans le même ressort que l'ouverture de l'île.
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: viewModel.activity)
         // Plein écran sur un écran sans encoche : rien ne doit dépasser sur le film.
         .opacity(viewModel.fullscreenHidden && !viewModel.isExpanded ? 0 : 1)
         .animation(.easeOut(duration: 0.25), value: viewModel.fullscreenHidden)
@@ -92,20 +123,34 @@ struct NotchRootView: View {
     }
 
     // Encoche au repos : noire, avec un signal discret si Claude Code attend.
-    // Sur un écran sans encoche, c'est un onglet 🦦 qu'on survole ou clique.
+    // Sur un écran sans encoche, c'est une pastille 🦦 qu'on survole ou clique,
+    // et qui montre ce qui est en cours (minuteur, musique).
     @ViewBuilder
     private var collapsedContent: some View {
-        if viewModel.metrics?.hasRealNotch == false {
-            Text("🦦")
-                .font(.system(size: max(11, notchHeight * 0.55)))
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .overlay(alignment: .topTrailing) {
-                    if viewModel.inbox.pending != nil {
-                        Circle().fill(Color.orange).frame(width: 6, height: 6).padding(3)
-                    }
-                }
-                .contentShape(Rectangle())
-                .onTapGesture { viewModel.setExpanded(true) }
+        if isFloating {
+            IslandPillContent(
+                height: notchHeight,
+                activity: viewModel.activity,
+                pomodoroText: viewModel.pomodoro.display,
+                pomodoroIsRest: viewModel.pomodoro.phase == .rest,
+                hasPending: viewModel.inbox.pending != nil
+            )
+            // Calée sur l'emplacement de la pastille, pas centrée dans la
+            // carte : pendant le repli, la loutre attend déjà à sa place au
+            // lieu de remonter avec le verre.
+            .frame(height: notchHeight)
+            .scaleEffect(isPillHovered ? 1.06 : 1)
+            .contentShape(Rectangle())
+            .onTapGesture { viewModel.setExpanded(true) }
+            // Animation portée par le changement d'état, pas par un
+            // `.animation(value:)` posé sur le verre : celui-ci aurait aussi
+            // capturé le déroulé de la capsule en carte, à contretemps du
+            // ressort de l'île.
+            .onHover { hovering in
+                withAnimation(Otter.hoverMotion) { isPillHovered = hovering }
+            }
+            .onDisappear { isPillHovered = false }
+            .transition(.opacity.animation(.easeOut(duration: 0.16)))
         } else {
             VStack {
                 Spacer()
@@ -170,7 +215,7 @@ struct NotchRootView: View {
             // place, ce qui est exactement ce qu'on veut.
         }
         .padding(.horizontal, 16)
-        .padding(.top, notchHeight + 8)
+        .padding(.top, viewModel.topChrome)
         .padding(.bottom, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
@@ -224,10 +269,20 @@ struct NotchRootView: View {
                 onShowAllShortcuts: { viewModel.selectedTab = .shortcuts },
                 onAddShortcuts: { viewModel.openSettings(.shortcuts) }
             )
+        case .controls:
+            ControlsPanel(
+                displays: viewModel.displays,
+                volume: viewModel.volume,
+                keepAwake: viewModel.keepAwake,
+                microphone: viewModel.microphone,
+                appearance: viewModel.systemAppearance
+            )
         case .music:
             MusicPanel(provider: viewModel.nowPlaying, volume: viewModel.volume)
         case .agenda:
-            AgendaPanel(calendar: viewModel.calendar)
+            AgendaPanel(calendar: viewModel.calendar, memos: viewModel.memos)
+        case .memos:
+            MemosPanel(store: viewModel.memos)
         case .shelf:
             ShelfPanel(shelf: viewModel.shelf)
         case .clipboard:
@@ -243,6 +298,8 @@ struct NotchRootView: View {
                 showBattery: settings.showBattery,
                 onOpenWindow: { viewModel.openMonitorWindow() }
             )
+        case .developer:
+            DeveloperPanel(hub: viewModel.devHub)
         case .shortcuts:
             ShortcutsPanel(
                 store: QuickShortcutStore.shared,

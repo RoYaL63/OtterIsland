@@ -46,7 +46,7 @@ final class NotchWindowController {
     /// carte étendue. Sinon une ouverture programmatique (raccourci presse-papier,
     /// verrouillage nettoyage) serait repliée au tick suivant, souris ailleurs.
     private var hoverArmed = false
-    /// Onglets 🦦 des écrans sans encoche où l'île n'est pas (mode « Tous les
+    /// Pastilles 🦦 des écrans sans encoche où l'île n'est pas (mode « Tous les
     /// écrans »), par identifiant d'écran.
     private var handleWindows: [String: IslandHandleWindow] = [:]
     /// Écrans qui montrent une app en plein écran (voir `FullscreenDetector`).
@@ -124,7 +124,7 @@ final class NotchWindowController {
         startMouseTracking()
     }
 
-    /// Pose l'île (repliée) sur un écran et remet à jour les onglets 🦦.
+    /// Pose l'île (repliée) sur un écran et remet à jour les pastilles 🦦.
     private func place(on screen: NSScreen) {
         let screenID = ScreenIdentifier.stableID(for: screen)
         let metrics = NotchMetrics.current(
@@ -169,8 +169,8 @@ final class NotchWindowController {
         }
     }
 
-    /// Mode « Tous les écrans » : un onglet 🦦 sur chaque écran sans encoche,
-    /// sauf celui qui porte déjà l'île. Les autres modes n'en affichent aucun.
+    /// Mode « Tous les écrans » : une pastille 🦦 sur chaque écran sans encoche,
+    /// sauf celui qui porte déjà l'île. Les autres modes n'en affichent aucune.
     private func refreshHandles() {
         var wanted: [String: NSRect] = [:]
         if settings.islandScreenMode == .everyScreen {
@@ -270,7 +270,7 @@ final class NotchWindowController {
             return
         }
 
-        let notch = metrics.notchRect
+        let notch = viewModel.collapsedRect ?? metrics.notchRect
         let live = viewModel.live.isActive
         let hotZone = NSRect(
             x: notch.minX, y: notch.minY,
@@ -284,9 +284,9 @@ final class NotchWindowController {
             return
         }
 
-        // Sur un écran sans encoche, l'onglet 🦦 se clique : la fenêtre accepte
-        // la souris tant que le pointeur est dessus (il ne masque rien d'autre,
-        // la zone fait 44 pt). Sur l'encoche physique, rien à cliquer.
+        // Sur un écran sans encoche, la pastille 🦦 se clique : la fenêtre accepte
+        // la souris tant que le pointeur est dessus (elle ne masque rien d'autre,
+        // la zone est celle de la pastille). Sur l'encoche physique, rien à cliquer.
         setIgnoresMouse(metrics.hasRealNotch, on: window)
         guard settings.hoverToOpen || live, hasExitedSinceClose else { return }
 

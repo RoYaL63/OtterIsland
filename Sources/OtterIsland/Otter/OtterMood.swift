@@ -55,6 +55,7 @@ enum OtterEvent {
     case snapshot  // une capture d'écran vient d'être prise
     case caught    // un fichier vient d'être déposé sur l'étagère
     case pomodoroDone // une session de travail est allée au bout
+    case alarm     // un réveil du Pense-bête sonne
 }
 
 /// Jeton pour déclencher un événement via onChange SwiftUI (l'id force le changement).

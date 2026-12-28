@@ -11,8 +11,8 @@ enum IslandScreenMode: String, CaseIterable, Identifiable {
     case fixed
     /// L'île saute sur l'écran où se trouve le pointeur.
     case pointer
-    /// Un onglet 🦦 sur chaque écran sans encoche ; l'île s'ouvre sur celui
-    /// qu'on active.
+    /// Une pastille 🦦 sur chaque écran sans encoche ; l'île s'ouvre sur
+    /// celle qu'on active.
     case everyScreen
 
     var id: String { rawValue }
@@ -32,26 +32,33 @@ enum IslandScreenMode: String, CaseIterable, Identifiable {
         case .pointer:
             return "L'île suit le pointeur : elle passe sur l'écran où tu te trouves dès qu'elle est repliée."
         case .everyScreen:
-            return "Un onglet 🦦 attend en haut de chaque écran sans encoche ; l'île s'ouvre sur celui que tu survoles ou cliques."
+            return "Une pastille 🦦 attend en haut de chaque écran sans encoche ; l'île s'ouvre sur celle que tu survoles ou cliques."
         }
     }
 }
 
-/// Onglet 🦦 posé en haut au centre d'un écran sans encoche : la poignée de
-/// l'île. Même verre que l'île repliée, pour qu'on reconnaisse la même chose.
+/// Pastille 🦦 qui flotte en haut au centre d'un écran sans encoche : la
+/// poignée de l'île. Même verre et même capsule que l'île repliée, pour qu'on
+/// reconnaisse la même chose d'un écran à l'autre.
 struct IslandHandleView: View {
     let height: CGFloat
 
     var body: some View {
         ZStack {
-            NotchGlassBackground(topWidth: nil, topHeight: height, bottomRadius: 10, isExpanded: false)
-            Text("🦦")
-                .font(.system(size: max(11, height * 0.55)))
+            NotchGlassBackground(
+                topWidth: nil,
+                topHeight: height,
+                bottomRadius: (height - 2 * NotchMetrics.pillMargin) / 2,
+                isExpanded: false,
+                isFloating: true
+            )
+            .padding(.vertical, NotchMetrics.pillMargin)
+            IslandPillContent(height: height)
         }
     }
 }
 
-/// Fenêtre de l'onglet 🦦 sur les écrans où l'île n'est pas (mode « Tous les
+/// Fenêtre de la pastille 🦦 sur les écrans où l'île n'est pas (mode « Tous les
 /// écrans »). Purement visuelle : elle laisse passer la souris. Quand le
 /// pointeur arrive dessus, le contrôleur y déplace l'île, qui prend le relais
 /// pour le survol et le clic.

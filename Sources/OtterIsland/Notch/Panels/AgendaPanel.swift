@@ -6,6 +6,9 @@ import AppKit
 /// glissante rechargée par le provider).
 struct AgendaPanel: View {
     @ObservedObject var calendar: CalendarProvider
+    /// Pense-bête, pour poser un réveil sur un rendez-vous. nil : pas de cloche.
+    var memos: MemoStore?
+    @EnvironmentObject private var settings: OtterSettings
 
     var body: some View {
         Group {
@@ -188,13 +191,19 @@ struct AgendaPanel: View {
                 .foregroundStyle(Otter.textSecondary)
         }
 
-        return Group {
+        return HStack(spacing: 4) {
             if let url = event.meetingURL {
                 Button { NSWorkspace.shared.open(url) } label: { content.contentShape(Rectangle()) }
                     .buttonStyle(.plain)
                     .help("Rejoindre la visio")
             } else {
                 content
+            }
+            // Réveil avant le rendez-vous (idée du fork Bento) : seulement s'il
+            // n'a pas commencé, et si le Pense-bête, où le réveil se retrouve,
+            // n'est pas masqué.
+            if let memos, event.start > Date(), settings.isTabVisible(.memos) {
+                EventAlarmButton(event: event, store: memos)
             }
         }
     }

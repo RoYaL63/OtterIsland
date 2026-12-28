@@ -13,6 +13,10 @@ struct AgendaEvent: Identifiable {
 
     var color: Color { cgColor.map { Color($0) } ?? .blue }
     var timeText: String { AgendaFormat.time.string(from: start) }
+    /// Identifie UNE occurrence, pour y accrocher un réveil : un évènement
+    /// répété garde le même identifiant d'une fois sur l'autre, l'heure de
+    /// début les distingue.
+    var alarmKey: String { "\(id)@\(Int(start.timeIntervalSince1970))" }
 }
 
 struct AgendaReminder: Identifiable {
@@ -151,15 +155,58 @@ final class CalendarProvider: ObservableObject {
         events = Array(mapped)
     }
 
-    /// `event.url` porte le lien de visio pour la plupart des évènements Google
-    /// Calendar synchronisés. À défaut, on cherche le premier lien http(s) dans
-    /// les notes (cas Zoom/Teams collés en texte).
+    /// Cherche le lien de visio d'un évènement, dans cet ordre :
+    /// 1. `event.url` : la plupart des évènements Google Calendar synchronisés
+    ///    l'y mettent ;
+    /// 2. un lien de visio connu (Meet, Zoom, Teams…) dans le **lieu** — Zoom
+    ///    et Teams y posent souvent le leur — ou dans les **notes** ;
+    /// 3. un **lieu qui n'est qu'un lien** : c'est une salle en ligne (par
+    ///    exemple la page d'un campus qui lance Zoom). Un lieu physique est une
+    ///    adresse ; un lien perdu au milieu d'une adresse n'est pas retenu ;
+    /// 4. à défaut, le premier lien des notes (cas d'un lien collé en texte).
+    /// (Recherche dans le lieu reprise du fork Bento, de ProjetsElodie.)
     private static func meetingURL(for event: EKEvent) -> URL? {
         if let url = event.url { return url }
-        guard let notes = event.notes else { return nil }
-        let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
-        let range = NSRange(notes.startIndex..., in: notes)
-        return detector?.firstMatch(in: notes, range: range)?.url
+        let location = links(in: event.location)
+        let notes = links(in: event.notes)
+        if let visio = (location + notes).first(where: isVideoCall) { return visio }
+        if let room = onlineRoom(event.location) { return room }
+        return notes.first
+    }
+
+    /// Services de visio reconnus, par nom de domaine.
+    private static let videoHosts = [
+        "meet.google.com", "zoom.us", "zoom.com", "teams.microsoft.com", "teams.live.com",
+        "facetime.apple.com", "webex.com", "whereby.com", "meet.jit.si", "gotomeeting.com",
+        "around.co", "skype.com",
+    ]
+
+    private static func isVideoCall(_ url: URL) -> Bool {
+        guard let host = url.host?.lowercased() else { return false }
+        return videoHosts.contains { host == $0 || host.hasSuffix("." + $0) }
+    }
+
+    /// Le lieu entier est-il un seul lien web ? Alors c'est là qu'on se
+    /// retrouve, en ligne.
+    private static func onlineRoom(_ location: String?) -> URL? {
+        let text = location?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !text.isEmpty,
+              let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue),
+              let match = detector.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+              match.range.length == (text as NSString).length,
+              let url = match.url, url.scheme == "http" || url.scheme == "https"
+        else { return nil }
+        return url
+    }
+
+    /// Tous les liens d'un texte, y compris ceux écrits sans « https:// »
+    /// (« zoom.us/j/123 »).
+    private static func links(in text: String?) -> [URL] {
+        guard let text, !text.isEmpty,
+              let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
+        else { return [] }
+        let range = NSRange(text.startIndex..., in: text)
+        return detector.matches(in: text, range: range).compactMap(\.url)
     }
 
     private func reloadReminders() {

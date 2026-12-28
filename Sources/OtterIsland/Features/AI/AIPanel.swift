@@ -105,7 +105,7 @@ struct AIPanel: View {
                     OtterEmptyState(
                         icon: "brain",
                         title: "Aucun assistant suivi",
-                        subtitle: "Choisis Claude Code ou Codex pour suivre temps, tokens et projets."
+                        subtitle: "Choisis Claude Code, Cowork ou Codex pour suivre temps, tokens et projets."
                     )
                     OtterActionLink(title: "Choisir les assistants", icon: "gear", tint: Otter.accent, action: onOpenSettings)
                 }

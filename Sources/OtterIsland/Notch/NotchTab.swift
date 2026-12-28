@@ -10,13 +10,18 @@ import Foundation
 /// indicateurs, le calendrier et le lecteur — c'est un accueil.
 enum NotchTab: String, CaseIterable, Identifiable {
     case home
+    /// Juste après l'accueil : luminosité des écrans, volume, bascules.
+    case controls
     case clipboard
     case screenshots
     case monitor
     case music
     case agenda
+    case memos
     case shelf
     case mirror
+    /// Masqué par défaut : profils GitHub, projets, connexions, outils.
+    case developer
     case shortcuts
     case ai
 
@@ -25,30 +30,36 @@ enum NotchTab: String, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .home: return "square.grid.2x2.fill"
+        case .controls: return "slider.horizontal.3"
         case .monitor: return "gauge.with.dots.needle.50percent"
         case .music: return "music.note"
         case .agenda: return "calendar"
+        case .memos: return "checklist"
         case .shelf: return "tray.full.fill"
         case .clipboard: return "doc.on.clipboard"
         case .mirror: return "camera.fill"
         case .screenshots: return "camera.viewfinder"
         case .ai: return "brain"
         case .shortcuts: return "bolt.fill"
+        case .developer: return "chevron.left.forwardslash.chevron.right"
         }
     }
 
     var title: String {
         switch self {
         case .home: return "Accueil"
+        case .controls: return "Contrôles"
         case .monitor: return "Moniteur"
         case .music: return "Musique"
         case .agenda: return "Agenda"
+        case .memos: return "Pense-bête"
         case .shelf: return "Étagère"
         case .clipboard: return "Presse-papier"
         case .mirror: return "Miroir"
         case .screenshots: return "Captures"
         case .ai: return "Assistants IA"
         case .shortcuts: return "Raccourcis"
+        case .developer: return "Développeur"
         }
     }
 }

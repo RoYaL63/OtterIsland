@@ -157,11 +157,17 @@ final class OtterSettings: ObservableObject {
         didSet { defaults.set(perScreenDropOffset, forKey: Keys.perScreenDropOffset) }
     }
 
-    /// Sur un écran sans encoche, masquer l'onglet 🦦 (et l'ouverture au survol
+    /// Sur un écran sans encoche, masquer la pastille 🦦 (et l'ouverture au survol
     /// ou à la molette) tant qu'une app y est en plein écran : film,
     /// présentation, jeu. Sans effet pendant un Live.
     @Published var hideInFullscreen: Bool {
         didSet { defaults.set(hideInFullscreen, forKey: Keys.hideInFullscreen) }
+    }
+
+    /// Sur un écran sans encoche, la pastille 🦦 montre ce qui est en cours :
+    /// temps restant du Pomodoro, barres quand la musique joue.
+    @Published var pillActivityEnabled: Bool {
+        didSet { defaults.set(pillActivityEnabled, forKey: Keys.pillActivity) }
     }
 
     /// Sur quel écran vit l'île (voir `IslandScreenMode`).
@@ -239,17 +245,18 @@ final class OtterSettings: ObservableObject {
 
     // MARK: Barre des menus (Réglages › Raccourcis et barre)
 
-    /// Flèche et séparateur pour plier la barre des menus (`MenuBarManager`).
+    /// Terminal ouvert par l'onglet Développeur (identifiant de l'app).
+    @Published var developerTerminal: String {
+        didSet { defaults.set(developerTerminal, forKey: Keys.developerTerminal) }
+    }
+
+    /// Point de la barre des menus qui déroule les icônes cachées (`MenuBarManager`).
     @Published var menuBarManagerEnabled: Bool {
         didSet { defaults.set(menuBarManagerEnabled, forKey: Keys.menuBarManager) }
     }
 
-    /// Replier la barre au lancement d'OtterIsland.
-    @Published var menuBarCollapseAtLaunch: Bool {
-        didSet { defaults.set(menuBarCollapseAtLaunch, forKey: Keys.menuBarCollapseAtLaunch) }
-    }
-
-    /// Replier tout seul après ce délai (secondes). 0 = jamais.
+    /// La rangée d'icônes cachées se referme toute seule après ce délai
+    /// (secondes). 0 = jamais, seulement au clic.
     @Published var menuBarAutoCollapseDelay: Double {
         didSet { defaults.set(menuBarAutoCollapseDelay, forKey: Keys.menuBarAutoCollapse) }
     }
@@ -261,6 +268,11 @@ final class OtterSettings: ObservableObject {
         didSet { defaults.set(aiClaudeCodeEnabled, forKey: Keys.aiClaudeCode) }
     }
 
+    /// Surveiller Cowork (l'app Claude) : sessions lues dans le dossier de l'app.
+    @Published var aiCoworkEnabled: Bool {
+        didSet { defaults.set(aiCoworkEnabled, forKey: Keys.aiCowork) }
+    }
+
     /// Surveiller Codex : tokens et session en cours.
     @Published var aiCodexEnabled: Bool {
         didSet { defaults.set(aiCodexEnabled, forKey: Keys.aiCodex) }
@@ -270,6 +282,7 @@ final class OtterSettings: ObservableObject {
         AIAssistant.allCases.filter {
             switch $0 {
             case .claudeCode: return aiClaudeCodeEnabled
+            case .cowork: return aiCoworkEnabled
             case .codex: return aiCodexEnabled
             }
         }
@@ -359,6 +372,7 @@ final class OtterSettings: ObservableObject {
             Keys.islandScreenMode: IslandScreenMode.fixed.rawValue,
             Keys.islandFixedScreenID: "",
             Keys.hideInFullscreen: true,
+            Keys.pillActivity: true,
             Keys.mirrorCameraID: "",
             Keys.mirrorFlipped: true,
             Keys.mirrorFill: false,
@@ -366,10 +380,10 @@ final class OtterSettings: ObservableObject {
             Keys.musicShowVolume: true,
             Keys.musicShowMute: true,
             Keys.aiClaudeCode: false,
+            Keys.aiCowork: false,
             Keys.aiCodex: false,
             Keys.menuBarManager: false,
             Keys.shortcutsTab: false,
-            Keys.menuBarCollapseAtLaunch: true,
             Keys.menuBarAutoCollapse: 15.0,
             Keys.musicShowOpenApp: true,
         ])
@@ -402,23 +416,52 @@ final class OtterSettings: ObservableObject {
         islandScreenMode = IslandScreenMode(rawValue: defaults.string(forKey: Keys.islandScreenMode) ?? "") ?? .fixed
         islandFixedScreenID = defaults.string(forKey: Keys.islandFixedScreenID) ?? ""
         hideInFullscreen = defaults.bool(forKey: Keys.hideInFullscreen)
+        pillActivityEnabled = defaults.bool(forKey: Keys.pillActivity)
         mirrorCameraID = defaults.string(forKey: Keys.mirrorCameraID) ?? ""
         mirrorFlipped = defaults.bool(forKey: Keys.mirrorFlipped)
         mirrorFill = defaults.bool(forKey: Keys.mirrorFill)
-        tabOrder = defaults.stringArray(forKey: Keys.tabOrder) ?? NotchTab.allCases.map(\.rawValue)
-        hiddenTabs = defaults.stringArray(forKey: Keys.hiddenTabs) ?? []
+        tabOrder = Self.placingNewTabs(in: defaults.stringArray(forKey: Keys.tabOrder))
+        // L'onglet Développeur ne s'adresse pas à tout le monde : il arrive
+        // masqué, une seule fois. Ensuite, c'est la case de Réglages ›
+        // Fonctionnalités qui décide, comme pour les autres onglets.
+        var hidden = defaults.stringArray(forKey: Keys.hiddenTabs) ?? []
+        if !defaults.bool(forKey: Keys.developerTabIntroduced) {
+            if !hidden.contains(NotchTab.developer.rawValue) { hidden.append(NotchTab.developer.rawValue) }
+            defaults.set(hidden, forKey: Keys.hiddenTabs)
+            defaults.set(true, forKey: Keys.developerTabIntroduced)
+        }
+        hiddenTabs = hidden
+        developerTerminal = defaults.string(forKey: Keys.developerTerminal) ?? "com.apple.Terminal"
         volumeHUDEnabled = defaults.bool(forKey: Keys.volumeHUD)
         musicShowVolumeSlider = defaults.bool(forKey: Keys.musicShowVolume)
         musicShowMuteButton = defaults.bool(forKey: Keys.musicShowMute)
         musicShowOpenApp = defaults.bool(forKey: Keys.musicShowOpenApp)
         hiddenHomeItems = defaults.stringArray(forKey: Keys.hiddenHomeItems) ?? []
         aiClaudeCodeEnabled = defaults.bool(forKey: Keys.aiClaudeCode)
+        aiCoworkEnabled = defaults.bool(forKey: Keys.aiCowork)
         aiCodexEnabled = defaults.bool(forKey: Keys.aiCodex)
         aiPeriod = AIPeriod(rawValue: defaults.string(forKey: Keys.aiPeriod) ?? "") ?? .today
         menuBarManagerEnabled = defaults.bool(forKey: Keys.menuBarManager)
         shortcutsTabEnabled = defaults.bool(forKey: Keys.shortcutsTab)
-        menuBarCollapseAtLaunch = defaults.bool(forKey: Keys.menuBarCollapseAtLaunch)
         menuBarAutoCollapseDelay = defaults.double(forKey: Keys.menuBarAutoCollapse)
+    }
+
+    /// Ordre des onglets au lancement. Un onglet ajouté par une mise à jour
+    /// n'est pas dans l'ordre déjà enregistré : sans rien faire, il irait à la
+    /// fin, souvent sur la deuxième page de la barre, où personne ne le
+    /// verrait. On le range donc une fois à sa place naturelle, derrière son
+    /// voisin ; l'ordre reste ensuite celui que l'utilisateur choisit.
+    private static func placingNewTabs(in saved: [String]?) -> [String] {
+        guard var order = saved else { return NotchTab.allCases.map(\.rawValue) }
+        let anchors: [(tab: NotchTab, after: NotchTab)] = [(.controls, .home), (.memos, .agenda)]
+        for (tab, anchor) in anchors where !order.contains(tab.rawValue) {
+            if let index = order.firstIndex(of: anchor.rawValue) {
+                order.insert(tab.rawValue, at: index + 1)
+            } else {
+                order.append(tab.rawValue)
+            }
+        }
+        return order
     }
 
     /// Largeur pour un écran donné : son réglage propre s'il existe, sinon la valeur par défaut.
@@ -469,22 +512,25 @@ final class OtterSettings: ObservableObject {
         static let islandScreenMode = "islandScreenMode"
         static let islandFixedScreenID = "islandFixedScreenID"
         static let hideInFullscreen = "hideInFullscreen"
+        static let pillActivity = "pillActivityEnabled"
         static let mirrorCameraID = "mirrorCameraID"
         static let mirrorFlipped = "mirrorFlipped"
         static let mirrorFill = "mirrorFill"
         static let tabOrder = "tabOrder"
         static let hiddenTabs = "hiddenTabs"
+        static let developerTabIntroduced = "developerTabIntroduced"
+        static let developerTerminal = "developerTerminal"
         static let volumeHUD = "volumeHUDEnabled"
         static let musicShowVolume = "musicShowVolume"
         static let musicShowMute = "musicShowMuteButton"
         static let musicShowOpenApp = "musicShowOpenApp"
         static let hiddenHomeItems = "hiddenHomeItems"
         static let aiClaudeCode = "aiClaudeCodeEnabled"
+        static let aiCowork = "aiCoworkEnabled"
         static let aiCodex = "aiCodexEnabled"
         static let aiPeriod = "aiPeriod"
         static let menuBarManager = "menuBarManagerEnabled"
         static let shortcutsTab = "shortcutsTabEnabled"
-        static let menuBarCollapseAtLaunch = "menuBarCollapseAtLaunch"
         static let menuBarAutoCollapse = "menuBarAutoCollapseDelay"
     }
 }

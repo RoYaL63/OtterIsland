@@ -15,7 +15,7 @@ struct FeaturesSettingsView: View {
             } header: {
                 Text("Onglets de l'île")
             } footer: {
-                caption("Décoche un onglet pour le retirer de la barre ; les flèches le déplacent. Le presse-papier (⌥V) et l'étagère (fichier glissé sur l'encoche) restent accessibles même masqués. L'onglet Assistants IA n'apparaît que si un assistant est suivi, l'onglet Raccourcis que s'il est activé (Réglages › Raccourcis et barre). S'il y a plus d'onglets que de place, une flèche › affiche la suite.")
+                caption("Décoche un onglet pour le retirer de la barre ; les flèches le déplacent. Le presse-papier (⌥V) et l'étagère (fichier glissé sur l'encoche) restent accessibles même masqués. L'onglet Assistants IA n'apparaît que si un assistant est suivi, l'onglet Raccourcis que s'il est activé (Réglages › Raccourcis et barre). L'onglet Développeur est décoché au départ. S'il y a plus d'onglets que de place, une flèche › affiche la suite.")
             }
 
             Section {
@@ -31,6 +31,18 @@ struct FeaturesSettingsView: View {
                 Text("Accueil")
             } footer: {
                 caption("Ce qui s'affiche sur l'onglet Accueil. Un module retiré laisse sa place aux autres.")
+            }
+
+            Section {
+                Picker("Terminal", selection: $settings.developerTerminal) {
+                    ForEach(DevTerminal.installed) { terminal in
+                        Text(terminal.name).tag(terminal.bundleID)
+                    }
+                }
+            } header: {
+                Text("Onglet Développeur")
+            } footer: {
+                caption("Coche l'onglet Développeur ci-dessus pour l'afficher : bascule entre tes comptes GitHub (ceux de gh), projets récents, hôtes SSH, serveurs locaux et versions des outils. Le terminal choisi ici s'ouvre dans le dossier d'un projet. Aucun jeton ni clé n'est lu.")
             }
 
             Section("Musique") {

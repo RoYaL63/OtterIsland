@@ -21,6 +21,13 @@ struct NotchShape: Shape {
     /// « déversement », pas assez pour manger les épaules.
     var flareRadius: CGFloat = 12
 
+    /// Écran sans encoche : l'île n'est accrochée à rien. Elle devient une
+    /// surface FLOTTANTE, arrondie sur ses quatre coins (courbure continue,
+    /// celle des fenêtres et des pastilles de macOS) : capsule repliée, carte
+    /// dépliée. Le même `bottomRadius` pilote alors les quatre coins, et
+    /// comme il est animé, la capsule se déroule en carte sans à-coup.
+    var isFloating = false
+
     /// Anime le rayon bas (10 replié → 24 déplié) pendant le morphing, au lieu
     /// d'un saut discret au changement d'état.
     var animatableData: CGFloat {
@@ -29,6 +36,11 @@ struct NotchShape: Shape {
     }
 
     func path(in rect: CGRect) -> Path {
+        if isFloating {
+            let radius = max(0, min(bottomRadius, min(rect.width, rect.height) / 2))
+            return Path(roundedRect: rect, cornerRadius: radius, style: .continuous)
+        }
+
         let nubWidth = min(topWidth ?? rect.width, rect.width)
         let nubHeight = min(max(topHeight, 0), rect.height)
         let r = min(bottomRadius, min(rect.width, rect.height - nubHeight) / 2)

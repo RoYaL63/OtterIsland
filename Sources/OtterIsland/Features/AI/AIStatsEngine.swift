@@ -75,7 +75,13 @@ actor AIStatsEngine {
         progress: (@Sendable ([AIPeriod: AIStatsSnapshot]) -> Void)? = nil
     ) -> [AIPeriod: AIStatsSnapshot] {
         let cutoff = Self.rangeStart(days: AIPeriod.month.days, now: now).addingTimeInterval(-86_400)
-        let files = Self.journals(in: assistant.logsURL, modifiedSince: cutoff, notAfter: ignoringFilesModifiedAfter)
+        let files = Self.journals(
+            in: assistant.logsURL, modifiedSince: cutoff, notAfter: ignoringFilesModifiedAfter,
+            // Cowork range, à côté du vrai journal de chaque session, un
+            // `audit.jsonl` qui répète les mêmes réponses : on ne lit que le
+            // journal de session, sinon tout compterait deux fois.
+            onlyInside: assistant == .cowork ? "/.claude/projects/" : nil
+        )
         var lastPublish = Date()
 
         for (index, file) in files.enumerated() {
@@ -98,12 +104,15 @@ actor AIStatsEngine {
     private struct Journal { let url: URL; let size: UInt64; let modified: Date }
 
     /// Journaux modifiés depuis `cutoff`, du plus récent au plus ancien.
-    private static func journals(in root: URL, modifiedSince cutoff: Date, notAfter limit: Date?) -> [Journal] {
+    private static func journals(
+        in root: URL, modifiedSince cutoff: Date, notAfter limit: Date?, onlyInside folder: String? = nil
+    ) -> [Journal] {
         guard let walker = FileManager.default.enumerator(
             at: root, includingPropertiesForKeys: [.contentModificationDateKey, .fileSizeKey, .isRegularFileKey]
         ) else { return [] }
         var result: [Journal] = []
         for case let url as URL in walker where url.pathExtension == "jsonl" {
+            if let folder, !url.path.contains(folder) { continue }
             guard let v = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey, .isRegularFileKey]),
                   v.isRegularFile == true, let modified = v.contentModificationDate, modified >= cutoff
             else { continue }
@@ -134,7 +143,7 @@ actor AIStatsEngine {
                     let line = UnsafeBufferPointer(rebasing: bytes[start..<nl])
                     if !line.isEmpty {
                         switch assistant {
-                        case .claudeCode: processClaude(line, &agg)
+                        case .claudeCode, .cowork: processClaude(line, &agg)
                         case .codex: processCodex(line, &agg)
                         }
                     }
@@ -214,6 +223,14 @@ actor AIStatsEngine {
     private func project(for cwd: String?) -> (id: String, root: String) {
         guard let cwd, !cwd.isEmpty else { return ("?", "") }
         if let hit = projectCache[cwd] { return hit }
+        if cwd.contains("/local-agent-mode-sessions/") {
+            // Une session Cowork travaille dans un dossier à elle : le vrai
+            // projet est le dossier que tu lui as confié.
+            let folder = Self.coworkFolder(for: cwd)
+            let result = (id: folder ?? "cowork:sans-dossier", root: folder ?? "")
+            projectCache[cwd] = result
+            return result
+        }
         var root = cwd
         if let marker = cwd.range(of: "/.claude/worktrees/") {
             root = String(cwd[..<marker.lowerBound])
@@ -229,6 +246,19 @@ actor AIStatsEngine {
         let result = (id: root, root: root)
         projectCache[cwd] = result
         return result
+    }
+
+    /// Dossier confié à une session Cowork. La session `local_xxx` a un fichier
+    /// `local_xxx.json` à côté de son dossier, qui le nomme (`userSelectedFolders`).
+    private static func coworkFolder(for cwd: String) -> String? {
+        let parts = cwd.split(separator: "/", omittingEmptySubsequences: false)
+        guard let index = parts.firstIndex(where: { $0.hasPrefix("local_") }) else { return nil }
+        let sessionDir = parts[...index].joined(separator: "/")
+        guard let data = try? Data(contentsOf: URL(fileURLWithPath: sessionDir + ".json")),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let folders = json["userSelectedFolders"] as? [String]
+        else { return nil }
+        return folders.first
     }
 
     private static func displayName(root: String, others: [String]) -> String {

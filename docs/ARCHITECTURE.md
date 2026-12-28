@@ -25,7 +25,7 @@ OtterIslandApp (@main, SwiftUI App)
 1. **Un module par feature.** Chaque dossier sous `Features/` est autonome: un provider `ObservableObject` + sa vue. Le `NotchViewModel` agrège, il ne contient pas de logique métier.
 2. **La fenêtre est bête.** `NotchWindow` ne fait que se placer et rester transparente. Toute l'UI est SwiftUI, testable en preview.
 3. **Zéro dépendance externe au Milestone 1.** Pas de SPM tiers tant qu'on n'en a pas besoin. La loutre est générée en code pour éviter les assets binaires dans le dépôt au départ.
-4. **Détection d'encoche robuste.** On lit `safeAreaInsets` et les zones auxiliaires. Fallback propre sur les Mac sans encoche (pilule flottante en haut au centre).
+4. **Détection d'encoche robuste.** On lit `safeAreaInsets` et les zones auxiliaires. Fallback propre sur les écrans sans encoche (pastille flottante dans la barre des menus, voir plus bas).
 
 ## Cycle de vie de la fenêtre
 
@@ -36,6 +36,55 @@ OtterIslandApp (@main, SwiftUI App)
 ## État collapsed / expanded
 
 `NotchViewModel.isExpanded` bascule au survol (`onHover`). La forme de l'encoche s'anime avec un `withAnimation(.spring)`. Collapsed = largeur de l'encoche réelle. Expanded = carte plus large et plus haute qui déborde sous l'encoche.
+
+## Écran sans encoche : la pastille flottante
+
+Sur un écran sans encoche, `NotchMetrics` ne trouve pas d'encoche et `NotchViewModel.isFloating` passe à vrai. La même fenêtre et la même vue servent alors une autre géométrie :
+
+- **Repliée**, l'île est une capsule (`NotchShape.isFloating`) inscrite dans la barre des menus, à `NotchMetrics.pillMargin` du haut et du bas. `IslandPillContent` y dessine la 🦦, la pastille orange des demandes en attente et, s'il y en a une, l'`IslandActivity` (temps du Pomodoro, égaliseur de la musique) qui l'élargit.
+- **Ouverte**, c'est une carte aux quatre coins arrondis, décollée du bord de `NotchViewModel.floatingTopInset`. `topChrome` remplace la hauteur d'encoche dans le calcul de la marge haute du contenu.
+- `NotchViewModel.collapsedSize` / `collapsedRect` sont la **seule** source de la taille repliée : la vue, la zone de survol de `NotchWindowController` et la zone de molette de `GestureController` les lisent toutes les trois. Une activité qui élargit la pastille élargit donc aussi sa zone sensible.
+
+En mode « tous les écrans », les écrans qui ne portent pas l'île affichent la même capsule via `IslandHandleView`.
+
+## Luminosité des écrans
+
+`DisplayBrightnessController` (`Features/Displays/`) expose un `DisplayLevel` par écran actif et choisit la méthode écran par écran :
+
+| Méthode | Écrans | Comment |
+|---|---|---|
+| `.native` | Écran du Mac, écrans Apple | Framework privé `DisplayServices` (`DisplayServicesGetBrightness` / `SetBrightness`), résolu par `dlsym`. Relu toutes les 2 s tant que l'onglet est affiché, pour suivre les touches du clavier. |
+| `.ddc` | Écrans externes sur Apple Silicon | DDC/CI sur I2C via `IOAVServiceReadI2C` / `WriteI2C` (`DDC.swift`), code VCP `0x10`. Chaque `DCPAVServiceProxy` externe du registre IOKit est rapproché d'un `CGDirectDisplayID` par fabricant, modèle, numéro de série et nom. |
+| `.software` | Écran qui ne répond pas en DDC | Table gamma (`CGSetDisplayTransferByTable, à partir de la table d'origine mémorisée`) : assombrit l'image sans toucher au rétroéclairage, plancher à 12 %. |
+| `.pending` | Pas encore sondé | Les réglages sont ignorés, pour ne pas assombrir en logiciel un écran qui sait faire du DDC. |
+
+L'I2C est lent (une lecture prend quelques dizaines de millisecondes) : tout passe par une file série, et les écritures sont **fusionnées** — pendant un glisser du curseur, seule la dernière valeur en attente part. Ces symboles sont privés : chacun est résolu à l'exécution et son absence fait simplement retomber sur la méthode suivante. Sur Mac Intel, il n'y a pas d'`IOAVService` : les écrans externes passent en `.software`.
+
+Les autres bascules de l'onglet Contrôles suivent le même principe d'un petit objet autonome : `KeepAwake` (assertion `IOPMAssertion`, visible dans `pmset -g assertions`), `MicrophoneMute` (CoreAudio, périphérique d'entrée par défaut), `SystemAppearance` (SkyLight, repli AppleScript).
+
+## Icônes cachées de la barre des menus
+
+`MenuBarManager` pose un point dans la barre ; un clic ouvre `MenuBarStripController`, un panneau non activant placé juste sous la barre, qui liste sur une ligne les icônes que macOS a cachées.
+
+- **Lecture** (`MenuBarScanner`) : depuis macOS 26, les icônes ne sont plus des fenêtres énumérables par `CGWindowList` (un seul processus, `MenuBarAgent`, dessine la barre). On passe donc par l'Accessibilité : l'attribut `AXExtrasMenuBar` de chaque app en cours donne ses icônes et leur cadre. Celles du système sont enveloppées dans un groupe qu'il faut ouvrir pour atteindre le vrai `AXMenuBarItem`. Les apps sont interrogées en parallèle hors du fil principal, avec un délai court pour ne pas attendre une app figée (environ 0,3 s pour une centaine d'apps).
+- **Verdict** : une icône est dite cachée si son cadre est hors de tout écran, commence avant le bord droit de l'encoche, ou chevauche les menus de l'app au premier plan. Les positions sont celles de l'écran dont la barre est active.
+- **Clic** : `AXPress` sur l'élément, après avoir refermé la rangée. Repli sur un vrai clic pour les rares icônes sans action, si elles sont à l'écran.
+- **Diagnostic** : clic droit sur le point › « Copier le diagnostic » met dans le presse-papier le relevé complet (cadre et verdict de chaque icône), à joindre à un signalement.
+
+## Onglet Développeur
+
+`DevHub` (`Features/Developer/`) agrège quatre lectures, toutes lancées hors du fil principal et seulement quand l'onglet est affiché :
+
+| Source | Comment | Fichier |
+|---|---|---|
+| Profils GitHub | `gh auth status --json hosts` (jamais `--show-token`), bascule par `gh auth switch` | `GitHubProfiles.swift` |
+| Projets | Dossier de travail (`cwd`) du dernier journal de chaque dossier de `~/.claude/projects`, plus les dépôts de `~/Developer`, `~/Projects`… Branche et dépôt distant sont lus dans `.git` (`HEAD`, `config`), worktrees compris, sans lancer `git` | `DevProjects.swift` |
+| Connexions | `lsof` pour les ports en écoute de l'utilisateur, filtrés (ni apps, ni système, ni ports éphémères ≥ 49 152), `proc_pidinfo` pour le dossier du processus ; `~/.ssh/config` (`Host`, `HostName`, `User`, `Include`) et `ps` pour les sessions ouvertes | `DevConnections.swift` |
+| Outils | `--version` de chaque outil trouvé, en parallèle | `DevConnections.swift` |
+
+Une app lancée depuis le Finder n'hérite pas du `PATH` du terminal : `DevShell` cherche les outils dans les dossiers d'installation usuels (Homebrew, `~/.local/bin`, nvm, volta, asdf, mise…) plutôt que d'exécuter le shell de l'utilisateur. Les relais de `/usr/bin` (git, python3, swift) ne sont lancés que si les outils de développement d'Apple sont installés, sans quoi macOS proposerait de les installer.
+
+Une session SSH s'ouvre par une URL `ssh://alias` : le terminal par défaut la prend en charge, sans autorisation Automatisation.
 
 ## Concurrence
 

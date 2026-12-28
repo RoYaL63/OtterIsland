@@ -18,8 +18,13 @@ struct NotchMetrics {
         )
     }
 
-    /// Largeur de l'onglet 🦦 qui remplace l'encoche sur un écran qui n'en a pas.
-    static let handleWidth: CGFloat = 44
+    /// Largeur au repos de la pastille 🦦 qui remplace l'encoche sur un écran
+    /// qui n'en a pas. Elle s'élargit quand elle a quelque chose à montrer
+    /// (voir `IslandActivity`).
+    static let pillWidth: CGFloat = 46
+    /// Marge entre la pastille et les bords haut et bas de la barre des menus :
+    /// elle flotte dedans au lieu d'en occuper toute la hauteur.
+    static let pillMargin: CGFloat = 2.5
 
     static func current(for screen: NSScreen, widthOffset: CGFloat = 0) -> NotchMetrics {
         let frame = screen.frame
@@ -43,13 +48,16 @@ struct NotchMetrics {
         }
 
         // Pas d'encoche : plutôt qu'un faux bloc noir de 200 pt qui masquait le
-        // milieu de la barre de menus, un petit onglet 🦦 de la hauteur de la
-        // barre. Il sert de poignée : survol ou clic ouvrent l'île.
+        // milieu de la barre de menus, une petite pastille 🦦 qui flotte dans
+        // la barre. Elle sert de poignée : survol ou clic ouvrent l'île. Cette
+        // taille est celle de son EMPLACEMENT (toute la hauteur de la barre,
+        // pour qu'un pointeur plaqué en haut de l'écran la touche) ; le verre
+        // est dessiné en retrait de `pillMargin`.
         let menuBar = frame.maxY - screen.visibleFrame.maxY
         return NotchMetrics(
             screen: screen,
             screenFrame: frame,
-            notchSize: CGSize(width: handleWidth, height: menuBar >= 20 ? menuBar : 24),
+            notchSize: CGSize(width: pillWidth, height: menuBar >= 20 ? menuBar : 24),
             hasRealNotch: false
         )
     }

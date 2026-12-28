@@ -228,13 +228,17 @@ struct SettingsView: View {
                     }
                 }
                 Toggle(isOn: $settings.hideInFullscreen) {
-                    Text("Masquer l'onglet 🦦 en plein écran")
-                    Text("Film, présentation, jeu : sur un écran sans encoche, l'onglet disparaît et l'île ne s'ouvre plus au survol ni à la molette tant qu'une app y est en plein écran. Sans effet pendant un Live.")
+                    Text("Masquer la pastille 🦦 en plein écran")
+                    Text("Film, présentation, jeu : sur un écran sans encoche, la pastille disparaît et l'île ne s'ouvre plus au survol ni à la molette tant qu'une app y est en plein écran. Sans effet pendant un Live.")
+                }
+                Toggle(isOn: $settings.pillActivityEnabled) {
+                    Text("Activité dans la pastille 🦦")
+                    Text("Sur un écran sans encoche, la pastille s'élargit pour montrer le temps restant du Pomodoro, ou des barres quand la musique joue.")
                 }
             } header: {
                 Text("Écran de l'île")
             } footer: {
-                caption(settings.islandScreenMode.detail + " Sur un écran sans encoche, l'île se replie en un onglet 🦦 au milieu de la barre des menus : survole-le ou clique-le pour l'ouvrir.")
+                caption(settings.islandScreenMode.detail + " Sur un écran sans encoche, l'île se replie en une pastille 🦦 qui flotte au milieu de la barre des menus : survole-la ou clique-la pour l'ouvrir.")
             }
 
             Section {

@@ -36,6 +36,16 @@ struct AISettingsView: View {
             }
 
             Section {
+                Toggle(isOn: $settings.aiCoworkEnabled) {
+                    Text("Suivre Cowork")
+                    Text("Temps actif, conversations, tokens et temps par projet des sessions Cowork de l'app Claude, sur le jour, 7 jours ou 30 jours. Le projet est le dossier que tu as confié à la session. Lu dans le dossier de l'app Claude, sur ce Mac : rien n'est envoyé nulle part, et les journaux ne sont relus que quand tu ouvres l'onglet. Pas de « Demandes » pour Cowork : ses validations se font dans l'app Claude.")
+                }
+                installStatus(.cowork)
+            } header: {
+                Text("Cowork")
+            }
+
+            Section {
                 Toggle(isOn: $settings.aiCodexEnabled) {
                     HStack(spacing: 6) {
                         Text("Suivre Codex")
