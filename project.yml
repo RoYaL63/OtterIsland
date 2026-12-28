@@ -10,8 +10,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.9"
-    MARKETING_VERSION: "1.9.0"
-    CURRENT_PROJECT_VERSION: "15"
+    MARKETING_VERSION: "1.10.0"
+    CURRENT_PROJECT_VERSION: "16"
     CODE_SIGN_STYLE: Automatic
     ENABLE_HARDENED_RUNTIME: true
     # complete : la quasi-totalité du code est vérifiée data-race-free. Restent
@@ -22,6 +22,15 @@ settings:
     # ne les remonte pas, il faut lire le log de build.
     SWIFT_STRICT_CONCURRENCY: complete
 
+# Le moteur des fonds d'écran animés (onglet OtterScreen) vit dans son propre
+# dépôt, avec l'app autonome. On suit sa branche principale : chaque build
+# d'OtterIsland embarque le moteur du moment, sans rien changer ici. Les décors,
+# eux, ne passent pas par là : l'app les télécharge depuis ce même dépôt.
+packages:
+  OtterScreen:
+    url: https://github.com/RoYaL63/OtterScreen
+    branch: main
+
 targets:
   OtterIsland:
     type: application
@@ -29,6 +38,9 @@ targets:
     sources:
       - path: Sources/OtterIsland
       - path: Resources
+    dependencies:
+      - package: OtterScreen
+        product: OtterScreenKit
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.otterwise.otterisland
@@ -42,6 +54,8 @@ targets:
         INFOPLIST_KEY_NSCalendarsUsageDescription: "OtterIsland affiche tes évènements à venir dans l'encoche."
         INFOPLIST_KEY_NSRemindersUsageDescription: "OtterIsland affiche tes rappels dans l'encoche."
         INFOPLIST_KEY_NSCameraUsageDescription: "OtterIsland utilise la caméra pour le mode miroir."
+        INFOPLIST_KEY_NSLocationUsageDescription: "OtterIsland utilise une position approximative pour caler le jour et la nuit des fonds d'écran OtterScreen sur le soleil. Les coordonnées ne sont pas enregistrées."
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "OtterIsland utilise une position approximative pour caler le jour et la nuit des fonds d'écran OtterScreen sur le soleil. Les coordonnées ne sont pas enregistrées."
         INFOPLIST_KEY_NSAppleEventsUsageDescription: "OtterIsland lit l'état de lecture de Spotify et Apple Music pour animer la loutre."
         INFOPLIST_KEY_LSMinimumSystemVersion: "14.0"
         COMBINE_HIDPI_IMAGES: true
