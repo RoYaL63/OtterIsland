@@ -1,0 +1,89 @@
+name: Build
+
+# Compile l'app à chaque PR : c'est le seul endroit où le projet entier passe
+# par xcodebuild avant une version (un `swiftc -typecheck` local ne voit ni les
+# macros SwiftUI, ni les ressources, ni les avertissements de concurrence du
+# vrai build). Ne publie rien : la release reste dans release.yml.
+on:
+  pull_request:
+    paths:
+      - "Sources/**"
+      - "Resources/**"
+      - "project.yml"
+      - ".github/workflows/build.yml"
+  # Bouton « Run workflow » : compiler une branche sans ouvrir de PR.
+  workflow_dispatch:
+
+# Lecture seule, et aucun secret : une PR venue d'un fork compile dans les
+# mêmes conditions, sans accès au certificat de signature.
+permissions:
+  contents: read
+
+# Un nouveau commit sur la PR rend le build précédent inutile.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Installer XcodeGen
+        run: brew install xcodegen
+
+      - name: Générer le projet Xcode
+        run: xcodegen generate
+
+      # Mêmes réglages que release.yml, en signature ad-hoc : ce qui compile
+      # ici compilera pour la version.
+      - name: Build Release
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project OtterIsland.xcodeproj \
+            -scheme OtterIsland \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=YES \
+            DEVELOPMENT_TEAM="" \
+            ENABLE_HARDENED_RUNTIME=NO \
+            build | tee build.log
+
+      # Les avertissements ne font pas échouer le build : on les remonte dans
+      # le résumé du run pour qu'ils se lisent sans ouvrir le log.
+      - name: Résumer les avertissements
+        if: always()
+        run: |
+          [ -f build.log ] || exit 0
+          grep -E "\.swift:[0-9]+:[0-9]+: (warning|error):" build.log | sort -u > diagnostics.txt || true
+          {
+            echo "### Diagnostics du compilateur : $(wc -l < diagnostics.txt | tr -d ' ')"
+            echo '```'
+            sed "s|$GITHUB_WORKSPACE/||" diagnostics.txt | head -80
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Empaqueter le .app en zip
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent \
+            "build/Build/Products/Release/OtterIsland.app" OtterIsland.zip
+
+      # Build d'essai, à télécharger depuis la page du run. Signé en ad-hoc et
+      # mis en quarantaine par le navigateur : pour le lancer,
+      #   xattr -dr com.apple.quarantine OtterIsland.app
+      # et macOS redemandera les autorisations (identité différente de celle
+      # de la version installée).
+      - name: Publier le build d'essai
+        uses: actions/upload-artifact@v4
+        with:
+          name: OtterIsland-${{ github.event.pull_request.number && format('pr{0}', github.event.pull_request.number) || github.sha }}
+          path: OtterIsland.zip
+          retention-days: 14
+          if-no-files-found: error
