@@ -68,6 +68,19 @@ final class DevHub: ObservableObject {
     private var section: Section = .projects
     private var timer: Timer?
     private var pending = 0
+    /// Aperçu de design : les données sont fournies, rien n'est lu sur le Mac.
+    private let isPreview: Bool
+
+    init() { isPreview = false }
+
+    /// Pour les aperçus de design et les images du site : des comptes et des
+    /// projets inventés, jamais ceux de la machine qui fait le rendu.
+    init(previewProfiles: [GitHubProfile], commitName: String, projects: [DevProject]) {
+        isPreview = true
+        github = .profiles(previewProfiles)
+        self.commitName = commitName
+        self.projects = projects
+    }
 
     var profiles: [GitHubProfile] {
         if case .profiles(let profiles) = github { return profiles }
@@ -80,6 +93,7 @@ final class DevHub: ObservableObject {
 
     func start(_ section: Section) {
         self.section = section
+        guard !isPreview else { return }
         refreshProfiles()
         refreshSection()
         timer?.invalidate()
@@ -93,6 +107,7 @@ final class DevHub: ObservableObject {
 
     func show(_ section: Section) {
         self.section = section
+        guard !isPreview else { return }
         refreshSection()
     }
 
@@ -103,6 +118,7 @@ final class DevHub: ObservableObject {
 
     /// Bouton ↻ : les profils (un terminal a pu basculer entre-temps) et la vue affichée.
     func refresh() {
+        guard !isPreview else { return }
         refreshProfiles()
         refreshSection(force: true)
     }

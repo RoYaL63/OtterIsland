@@ -151,8 +151,6 @@
             <ul class="ticks">
               <li>Évènements des prochaines 24 h et rappels, à cocher depuis l'île.</li>
               <li>Raccourcis en bas de l'accueil, une flèche pour voir les autres.</li>
-              <li>Un point qui apparaît quand la place manque et déroule, sous la barre des menus, les icônes que macOS a cachées.</li>
-              <li>Un onglet Développeur en option : bascule entre comptes GitHub, projets, serveurs locaux, hôtes SSH.</li>
             </ul>
           </div>
           <div class="row-visual duo">
@@ -161,8 +159,48 @@
           </div>
         </article>
 
+        <article class="row">
+          <div class="row-text">
+            <h3>Des fonds d'écran animés, pilotés depuis l'île</h3>
+            <p>L'onglet <strong>OtterScreen</strong> anime ton fond d'écran avec des décors qui passent du jour à la nuit. Un clic sur une vignette télécharge le décor et l'affiche sur tous tes écrans, sans icône de plus dans la barre des menus.</p>
+            <ul class="ticks">
+              <li><strong>Animé ou fixe</strong>, de jour, de nuit ou au fil de l'heure, avec le vrai lever du soleil si tu le souhaites.</li>
+              <li><strong>Mises à jour signalées</strong> : un point orange sur un décor refait, un clic pour le récupérer. Les nouveaux décors arrivent tout seuls.</li>
+              <li><strong>Sobre</strong> : la vidéo se met en pause dès qu'une fenêtre cache le bureau, en veille et en économie d'énergie.</li>
+            </ul>
+            <p class="small">Tu ne veux que les fonds d'écran ? <a href="https://github.com/RoYaL63/OtterScreen">OtterScreen s'installe aussi à part</a>, avec sa propre icône. Les deux s'entendent : un seul affiche le fond, tu choisis lequel.</p>
+          </div>
+          <div class="row-visual"><img class="shot" src="assets/shot-otterscreen.png" width="840" height="552" loading="lazy" alt="L'onglet OtterScreen : quatre décors, dont un affiché, un à mettre à jour et deux à télécharger"></div>
+        </article>
+
+        <article class="row reverse">
+          <div class="row-text">
+            <h3>Un onglet pour celles et ceux qui codent</h3>
+            <p>En option, l'onglet <strong>Développeur</strong> répond à la question qu'on se pose avant un <code>git push</code> : avec quel compte ? Il montre tes comptes GitHub, bascule de l'un à l'autre d'un clic, et te prévient quand un dépôt appartient à l'autre compte.</p>
+            <ul class="ticks">
+              <li><strong>Projets récents</strong>, cherchés dans les dossiers que tu indiques : terminal, page du dépôt, demandes de fusion.</li>
+              <li><strong>Serveurs locaux</strong> en écoute et <strong>hôtes SSH</strong>, à ouvrir ou arrêter depuis l'île.</li>
+              <li><strong>Rien ne sort du Mac</strong> : tes comptes sont ceux de <code>gh</code>, lus à l'affichage. Aucun jeton, aucune clé n'est lu ni enregistré.</li>
+            </ul>
+          </div>
+          <div class="row-visual"><img class="shot" src="assets/shot-developer.png" width="840" height="552" loading="lazy" alt="L'onglet Développeur avec des comptes et des projets d'exemple : deux profils GitHub, trois projets"></div>
+        </article>
+
+        <article class="row">
+          <div class="row-text">
+            <h3>Une barre des menus à ton image, et rangée</h3>
+            <p>Choisis l'icône d'OtterIsland dans la barre des menus : la loutre, une empreinte, un poisson, des vagues… en verre, en contour ou en couleur, pour qu'elle se fonde parmi les autres.</p>
+            <ul class="ticks">
+              <li><strong>Un point quand la place manque</strong> : il déroule, sous la barre, les icônes que macOS a cachées. Un clic ouvre leur menu.</li>
+              <li>Il disparaît de lui-même dès que tout tient à nouveau.</li>
+            </ul>
+          </div>
+          <div class="row-visual"><img class="shot" src="assets/shot-menubar.png" width="1120" height="524" loading="lazy" alt="Les six icônes de barre des menus proposées, chacune en verre, en contour et en couleur"></div>
+        </article>
+
         <h3 class="mini-title">Et aussi</h3>
         <div class="cards">
+          <div class="card"><div class="ico">🎛️</div><h4>Contrôles</h4><p>La luminosité de chaque écran, moniteurs externes compris, le volume, l'anti-veille, la coupure du micro et le mode sombre, sans quitter l'île.</p></div>
           <div class="card"><div class="ico">📋</div><h4>Presse-papier</h4><p><kbd>⌥</kbd><kbd>V</kbd> depuis n'importe quel champ : l'historique s'ouvre, un clic colle. Les mots de passe copiés depuis un gestionnaire ne sont jamais enregistrés.</p></div>
           <div class="card"><div class="ico">📸</div><h4>Captures d'écran</h4><p>Une notification cliquable ouvre la capture dans Aperçu. Elle part aussi directement dans le presse-papier : ⌘⇧4 puis ⌘V.</p></div>
           <div class="card"><div class="ico">🧹</div><h4>Nettoyage du clavier</h4><p>Un bouton verrouille tout le clavier le temps de le nettoyer. Un clic dans l'île le déverrouille.</p></div>
@@ -253,6 +291,14 @@
             </dl>
           </details>
           <details>
+            <summary><span class="p-name">Position</span><span class="p-short">caler les fonds d'écran sur le soleil</span></summary>
+            <dl>
+              <dt>Pourquoi</dt><dd>Calculer, sur ton Mac, l'heure du lever et du coucher du soleil. Une position approximative suffit ; elle n'est ni enregistrée ni envoyée.</dd>
+              <dt>Fonctions concernées</dt><dd>Bouton « Soleil » de l'onglet OtterScreen. Sans elle, le décor suit des horaires fixes.</dd>
+              <dt>Où l'activer</dt><dd>Réglages Système › Confidentialité et sécurité › Service de localisation</dd>
+            </dl>
+          </details>
+          <details>
             <summary><span class="p-name">Ouverture au démarrage</span><span class="p-short">se lancer à l'ouverture de session</span></summary>
             <dl>
               <dt>Pourquoi</dt><dd>Lancer OtterIsland quand tu ouvres ta session.</dd>
@@ -262,7 +308,7 @@
         </div>
 
         <p class="callout good">
-          <strong>Aucune autre autorisation</strong> : pas d'enregistrement de l'écran, pas de micro, pas de localisation, pas de contacts.
+          <strong>Aucune autre autorisation</strong> : pas d'enregistrement de l'écran, pas de micro, pas de contacts.
         </p>
         <p class="small">Dans l'app, <strong>Réglages › Autorisations</strong> montre l'état de chacune et ouvre directement le bon panneau des Réglages Système.</p>
 
@@ -272,7 +318,8 @@
             <p>Uniquement :</p>
             <ul>
               <li>la recherche de mise à jour : une requête à l'API publique de GitHub, au lancement si l'option est cochée ;</li>
-              <li>la pochette d'album, téléchargée depuis l'adresse fournie par Spotify, pour l'afficher.</li>
+              <li>la pochette d'album, téléchargée depuis l'adresse fournie par Spotify, pour l'afficher ;</li>
+              <li>les décors d'OtterScreen, si tu ouvres son onglet : la liste et les fichiers sont téléchargés depuis GitHub.</li>
             </ul>
             <p class="small">Il n'y a pas de compte, pas de clé, pas de serveur OtterIsland.</p>
           </div>
@@ -335,6 +382,7 @@
           </li>
         </ol>
         <p class="small">Configuration requise : macOS 14 (Sonoma) ou plus récent. Fonctionne sur Apple Silicon et sur Intel, avec ou sans encoche.</p>
+        <p class="callout"><strong>En option : OtterScreen, à part.</strong> Les fonds d'écran animés sont déjà dans OtterIsland (onglet OtterScreen, à cocher dans Réglages › Fonctionnalités) : rien d'autre à installer. Si tu préfères une petite app qui ne fait que ça, avec son icône dans la barre des menus, <a href="https://github.com/RoYaL63/OtterScreen">OtterScreen s'installe séparément</a>.</p>
       </div>
     </section>
 
@@ -346,6 +394,10 @@
           <details>
             <summary>Pourquoi macOS bloque-t-il l'app au premier lancement ?</summary>
             <p>Parce qu'elle n'est pas notarisée par Apple, ce qui nécessite un compte développeur payant. Le blocage est normal pour une app indépendante : il se lève une seule fois (voir <a href="#installer">l'installation</a>). Le code source est public, sous licence MIT, pour que chacun puisse le vérifier.</p>
+          </details>
+          <details>
+            <summary>Faut-il installer OtterScreen en plus d'OtterIsland ?</summary>
+            <p>Non. OtterIsland embarque le moteur d'OtterScreen : coche l'onglet OtterScreen dans Réglages › Fonctionnalités et choisis un décor. L'app OtterScreen séparée s'adresse à qui ne veut que les fonds d'écran. Si les deux sont installées, une seule affiche le fond à la fois : « Gérer ici », dans l'île, ou le choix proposé au lancement d'OtterScreen, décide laquelle.</p>
           </details>
           <details>
             <summary>Ça marche sur un Mac sans encoche, ou sur un écran externe ?</summary>

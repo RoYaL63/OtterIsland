@@ -82,13 +82,46 @@ Les autres bascules de l'onglet Contrôles suivent le même principe d'un petit 
 | Source | Comment | Fichier |
 |---|---|---|
 | Profils GitHub | `gh auth status --json hosts` (jamais `--show-token`), bascule par `gh auth switch` | `GitHubProfiles.swift` |
-| Projets | Dossier de travail (`cwd`) du dernier journal de chaque dossier de `~/.claude/projects`, plus les dépôts de `~/Developer`, `~/Projects`… Branche et dépôt distant sont lus dans `.git` (`HEAD`, `config`), worktrees compris, sans lancer `git` | `DevProjects.swift` |
+| Projets | Dossier de travail (`cwd`) du dernier journal de chaque dossier de `~/.claude/projects`, plus les dépôts de `~/Developer`, `~/Projects`… et des dossiers ajoutés dans les réglages (`developerProjectFolders`). Branche et dépôt distant sont lus dans `.git` (`HEAD`, `config`), worktrees compris, sans lancer `git` | `DevProjects.swift` |
 | Connexions | `lsof` pour les ports en écoute de l'utilisateur, filtrés (ni apps, ni système, ni ports éphémères ≥ 49 152), `proc_pidinfo` pour le dossier du processus ; `~/.ssh/config` (`Host`, `HostName`, `User`, `Include`) et `ps` pour les sessions ouvertes | `DevConnections.swift` |
 | Outils | `--version` de chaque outil trouvé, en parallèle | `DevConnections.swift` |
 
 Une app lancée depuis le Finder n'hérite pas du `PATH` du terminal : `DevShell` cherche les outils dans les dossiers d'installation usuels (Homebrew, `~/.local/bin`, nvm, volta, asdf, mise…) plutôt que d'exécuter le shell de l'utilisateur. Les relais de `/usr/bin` (git, python3, swift) ne sont lancés que si les outils de développement d'Apple sont installés, sans quoi macOS proposerait de les installer.
 
+Rien de ce que l'onglet lit (comptes, projets, hôtes) n'est écrit dans les préférences ni dans le dépôt : tout est relu à l'affichage. Les aperçus de design et les images du site passent par `DevHub(previewProfiles:commitName:projects:)`, avec des comptes inventés, jamais ceux de la machine qui fait le rendu.
+
 Une session SSH s'ouvre par une URL `ssh://alias` : le terminal par défaut la prend en charge, sans autorisation Automatisation.
+
+## Onglet OtterScreen
+
+Le moteur des fonds d'écran animés n'est pas dans ce dépôt : c'est le paquet Swift [OtterScreen](https://github.com/RoYaL63/OtterScreen) (`packages:` de `project.yml`), partagé avec l'app autonome.
+
+```
+dépôt OtterScreen
+ ├─ OtterScreenCore   logique pure : soleil, modes, catalogue publié
+ ├─ OtterScreenKit    moteur : ScreenEngine (fenêtres, lecture, pause), SceneLibrary (téléchargements)
+ ├─ app OtterScreen   une icône de barre des menus posée sur le moteur
+ └─ version « decors » catalog.json + une archive et une miniature par décor
+                                   │
+OtterIsland : OtterScreenController ──▶ OtterScreenPanel (onglet)
+```
+
+Deux circuits de mise à jour, volontairement séparés :
+
+| Quoi | Comment ça arrive dans OtterIsland |
+|---|---|
+| Le code du moteur | `project.yml` suit la branche `main` du paquet : chaque build d'OtterIsland (donc chaque version) embarque le moteur du moment |
+| Les décors | Jamais dans l'app. `SceneLibrary` lit `catalog.json` dans la version `decors` du dépôt ; chaque décor y porte une `revision` (empreinte de ses médias). Un décor installé garde la sienne dans `.revision` : une révision différente = mise à jour à signaler |
+
+`OtterScreenController` (`Features/OtterScreen/`) relit le catalogue à l'ouverture de l'onglet, puis au lancement et quatre fois par jour dès qu'un décor est installé ; jamais sinon. Une archive est vérifiée (SHA-256 du catalogue) avant d'être dépliée, et seuls les sept fichiers attendus en sont extraits. Les décors vont dans `~/Library/Application Support/OtterScreen/Scenes/<id>/`.
+
+**Un seul moteur à la fois.** L'île et l'app autonome embarquent le même moteur : sans règle, deux vidéos tourneraient l'une sur l'autre. `EngineHost` (dans le kit) tient donc un tour de rôle : un moteur qui démarre s'inscrit dans `~/Library/Application Support/OtterScreen/engine.plist` et l'annonce par une notification distribuée ; le moteur déjà en place s'arrête et prévient son hôte (`ScreenEngine.onDisplaced`). Le dernier lancé l'emporte, donc c'est toujours un geste de l'utilisateur qui décide. Côté île, `OtterScreenController` ne démarre jamais par-dessus un autre hôte : il affiche « Géré par l'app … » et attend « Gérer ici » ; déplacé, il éteint son interrupteur et le mémorise. Côté app autonome, une alerte au lancement demande qui gère le fond.
+
+Les réglages du moteur sont rangés dans les préférences d'OtterIsland sous le préfixe `otterScreen` (`otterScreenWallpaper`, `otterScreenWallpaperMode`, `otterScreenSolar`…). Le suivi du soleil est éteint au départ : il demande la position, donc une autorisation.
+
+Pour essayer des décors avant de les publier, lancer l'app avec `OTTERSCREEN_CATALOG_URL` pointant sur un `catalog.json` local (`file://…/build/decors/catalog.json`, fabriqué par `scripts/publish.py` du dépôt OtterScreen).
+
+Sans Xcode, le paquet se compile à part : `swiftc -emit-module -emit-library -static` sur `Sources/OtterScreenCore` puis `Sources/OtterScreenKit`, et l'app avec `-I`/`-L` vers le résultat.
 
 ## Concurrence
 

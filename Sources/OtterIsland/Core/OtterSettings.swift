@@ -250,6 +250,14 @@ final class OtterSettings: ObservableObject {
         didSet { defaults.set(developerTerminal, forKey: Keys.developerTerminal) }
     }
 
+    /// Dossiers de projets ajoutés par l'utilisateur, en plus des emplacements
+    /// habituels : chacun range son code où il veut.
+    @Published var developerProjectFolders: [String] {
+        didSet { defaults.set(developerProjectFolders, forKey: Self.developerProjectFoldersKey) }
+    }
+    /// Lue aussi par `DevProjectScanner`, hors du fil principal.
+    static let developerProjectFoldersKey = "developerProjectFolders"
+
     /// Quand montrer le point de la barre des menus, qui déroule les icônes
     /// cachées (`MenuBarManager`).
     @Published var menuBarDot: MenuBarDotMode {
@@ -421,17 +429,19 @@ final class OtterSettings: ObservableObject {
         mirrorFlipped = defaults.bool(forKey: Keys.mirrorFlipped)
         mirrorFill = defaults.bool(forKey: Keys.mirrorFill)
         tabOrder = Self.placingNewTabs(in: defaults.stringArray(forKey: Keys.tabOrder))
-        // L'onglet Développeur ne s'adresse pas à tout le monde : il arrive
-        // masqué, une seule fois. Ensuite, c'est la case de Réglages ›
-        // Fonctionnalités qui décide, comme pour les autres onglets.
+        // Les onglets Développeur et OtterScreen ne s'adressent pas à tout le
+        // monde : ils arrivent masqués, une seule fois. Ensuite, c'est la case
+        // de Réglages › Fonctionnalités qui décide, comme pour les autres.
         var hidden = defaults.stringArray(forKey: Keys.hiddenTabs) ?? []
-        if !defaults.bool(forKey: Keys.developerTabIntroduced) {
-            if !hidden.contains(NotchTab.developer.rawValue) { hidden.append(NotchTab.developer.rawValue) }
+        for (tab, key) in [(NotchTab.developer, Keys.developerTabIntroduced), (.otterScreen, Keys.otterScreenTabIntroduced)]
+        where !defaults.bool(forKey: key) {
+            if !hidden.contains(tab.rawValue) { hidden.append(tab.rawValue) }
             defaults.set(hidden, forKey: Keys.hiddenTabs)
-            defaults.set(true, forKey: Keys.developerTabIntroduced)
+            defaults.set(true, forKey: key)
         }
         hiddenTabs = hidden
         developerTerminal = defaults.string(forKey: Keys.developerTerminal) ?? "com.apple.Terminal"
+        developerProjectFolders = defaults.stringArray(forKey: Self.developerProjectFoldersKey) ?? []
         volumeHUDEnabled = defaults.bool(forKey: Keys.volumeHUD)
         musicShowVolumeSlider = defaults.bool(forKey: Keys.musicShowVolume)
         musicShowMuteButton = defaults.bool(forKey: Keys.musicShowMute)
@@ -519,6 +529,7 @@ final class OtterSettings: ObservableObject {
         static let tabOrder = "tabOrder"
         static let hiddenTabs = "hiddenTabs"
         static let developerTabIntroduced = "developerTabIntroduced"
+        static let otterScreenTabIntroduced = "otterScreenTabIntroduced"
         static let developerTerminal = "developerTerminal"
         static let volumeHUD = "volumeHUDEnabled"
         static let musicShowVolume = "musicShowVolume"

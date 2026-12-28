@@ -122,6 +122,11 @@ final class NotchViewModel: ObservableObject {
     /// Onglet Développeur : profils GitHub, projets, connexions. Ne lit rien
     /// tant que l'onglet n'est pas affiché.
     let devHub = DevHub()
+    /// Onglet OtterScreen : fonds d'écran animés. Ne télécharge rien tant
+    /// qu'aucun décor n'a été choisi.
+    let otterScreen = OtterScreenController.shared
+    /// Des décors ont une version plus récente : pastille sur l'onglet.
+    @Published private(set) var otterScreenHasUpdates = false
     /// Relevé CPU / thermique de l'onglet Moniteur. Ne tourne que pendant que
     /// l'onglet est affiché (voir `MonitorPanel`).
     let systemMonitor = SystemMonitor()
@@ -195,6 +200,12 @@ final class NotchViewModel: ObservableObject {
             .dropFirst()
             .sink { [weak self] enabled in self?.usageHistory.recordPageTitles = enabled }
             .store(in: &cancellables)
+        otterScreen.$decors
+            .map { $0.contains { $0.availability == .updateAvailable } }
+            .removeDuplicates()
+            .sink { [weak self] has in self?.otterScreenHasUpdates = has }
+            .store(in: &cancellables)
+        otterScreen.start()
         wireMood()
         wireCelebrations()
         wireMemos()

@@ -63,15 +63,17 @@ struct DevProject: Identifiable, Equatable, Sendable {
 
 /// Retrouve les dossiers sur lesquels on travaille, sans rien demander.
 ///
-/// Deux sources : les dossiers où Claude Code a été lancé (ses journaux de
-/// session notent le dossier de travail), et les dossiers de code habituels
-/// (`~/Developer`, `~/Projects`…). Les dépôts sont lus directement dans
+/// Trois sources : les dossiers où Claude Code a été lancé (ses journaux de
+/// session notent le dossier de travail), les dossiers de code habituels
+/// (`~/Developer`, `~/Projects`…) et ceux ajoutés dans Réglages ›
+/// Fonctionnalités. Les dépôts sont lus directement dans
 /// `.git` — pas de `git` lancé, donc rien de lent ni de fenêtre d'installation
 /// des outils d'Apple.
 enum DevProjectScanner {
     static func scan(limit: Int = 12) -> [DevProject] {
         var activity: [String: Date] = [:]
-        for (root, date) in claudeCodeRoots() + codeFolderRoots() {
+        let chosen = UserDefaults.standard.stringArray(forKey: OtterSettings.developerProjectFoldersKey) ?? []
+        for (root, date) in claudeCodeRoots() + codeFolderRoots(extra: chosen) {
             activity[root] = max(activity[root] ?? .distantPast, date)
         }
         return activity
@@ -120,12 +122,18 @@ enum DevProjectScanner {
         return (try? JSONSerialization.jsonObject(with: Data(literal.utf8), options: .fragmentsAllowed)) as? String
     }
 
-    private static func codeFolderRoots() -> [(String, Date)] {
+    /// `extra` : dossiers choisis par l'utilisateur. Un dossier qui est
+    /// lui-même un dépôt compte comme projet ; sinon ce sont ses sous-dossiers.
+    private static func codeFolderRoots(extra: [String]) -> [(String, Date)] {
         let home = NSHomeDirectory()
         let manager = FileManager.default
         var roots: [(String, Date)] = []
-        for folder in ["Developer", "Projects", "Projets", "Code", "dev", "src", "repos", "Documents/GitHub"] {
-            let base = home + "/" + folder
+        let usual = ["Developer", "Projects", "Projets", "Code", "dev", "src", "repos", "Documents/GitHub"].map { home + "/" + $0 }
+        for base in usual + extra {
+            if manager.fileExists(atPath: base + "/.git") {
+                roots.append((base, .distantPast))
+                continue
+            }
             for child in (try? manager.contentsOfDirectory(atPath: base)) ?? [] where !child.hasPrefix(".") {
                 let path = base + "/" + child
                 if manager.fileExists(atPath: path + "/.git") { roots.append((path, .distantPast)) }

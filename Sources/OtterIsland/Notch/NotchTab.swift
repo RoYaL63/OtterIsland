@@ -20,6 +20,8 @@ enum NotchTab: String, CaseIterable, Identifiable {
     case memos
     case shelf
     case mirror
+    /// Masqué par défaut : fonds d'écran animés (moteur du paquet OtterScreen).
+    case otterScreen
     /// Masqué par défaut : profils GitHub, projets, connexions, outils.
     case developer
     case shortcuts
@@ -38,6 +40,7 @@ enum NotchTab: String, CaseIterable, Identifiable {
         case .shelf: return "tray.full.fill"
         case .clipboard: return "doc.on.clipboard"
         case .mirror: return "camera.fill"
+        case .otterScreen: return "water.waves"
         case .screenshots: return "camera.viewfinder"
         case .ai: return "brain"
         case .shortcuts: return "bolt.fill"
@@ -56,6 +59,7 @@ enum NotchTab: String, CaseIterable, Identifiable {
         case .shelf: return "Étagère"
         case .clipboard: return "Presse-papier"
         case .mirror: return "Miroir"
+        case .otterScreen: return "OtterScreen"
         case .screenshots: return "Captures"
         case .ai: return "Assistants IA"
         case .shortcuts: return "Raccourcis"

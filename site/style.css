@@ -254,3 +254,6 @@ code { font: 500 .9em var(--mono); background: rgba(255,255,255,.08); padding: 2
   .strip-grid { grid-template-columns: 1fr; }
   .accents { gap: 6px; }
 }
+
+/* Note sous une liste de points : un peu d air. */
+.row-text .ticks + .small { margin-top: 16px; }
