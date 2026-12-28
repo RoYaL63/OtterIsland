@@ -25,7 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// une version est disponible.
     private var updateMenuItem: NSMenuItem?
     private var cancellables = Set<AnyCancellable>()
-    /// Flèche et séparateur pour plier la barre des menus.
+    /// Point de la barre des menus qui déroule les icônes cachées.
     private lazy var menuBarManager = MenuBarManager(settings: settings)
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -38,7 +38,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         clipboardWindow = ClipboardWindowController(clipboard: controller.viewModel.clipboard)
 
         setupStatusItem()
-        // Après la loutre : la flèche et le séparateur viennent se placer à sa gauche.
+        // Après la loutre : le point vient se placer à sa gauche.
         menuBarManager.start()
         NotificationCenter.default.addObserver(forName: .otterToggleMenuBar, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.menuBarManager.toggle() }

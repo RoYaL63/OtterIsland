@@ -43,9 +43,9 @@ mode présentateur, agenda, musique… et une petite loutre de compagnie.
 
 - [Installer](#installer)
 - [Fonctionnalités](#fonctionnalités)
-  - [L'île](#lîle) · [La loutre de compagnie](#la-loutre-de-compagnie) · [Presse-papier](#presse-papier) · [Captures d'écran](#captures-décran) · [Moniteur](#moniteur)
+  - [L'île](#lîle) · [La loutre de compagnie](#la-loutre-de-compagnie) · [Contrôles](#contrôles--luminosité-de-chaque-écran-anti-veille-micro) · [Presse-papier](#presse-papier) · [Captures d'écran](#captures-décran) · [Moniteur](#moniteur)
   - [Live — mode présentateur](#live--mode-présentateur) · [Nettoyage du clavier](#nettoyage-du-clavier)
-  - [Agenda, musique, étagère, miroir, Pomodoro](#agenda-musique-étagère-miroir-pomodoro) · [Raccourcis et barre des menus](#raccourcis-et-barre-des-menus) · [Assistants IA](#assistants-ia--claude-code-et-codex)
+  - [Agenda, pense-bête, musique, étagère, miroir, Pomodoro](#agenda-pense-bête-musique-étagère-miroir-pomodoro) · [Raccourcis et barre des menus](#raccourcis-et-barre-des-menus) · [Assistants IA](#assistants-ia--claude-code-cowork-et-codex) · [Développeur](#développeur--profils-github-projets-connexions)
 - [Autorisations macOS](#autorisations-macos)
 - [Confidentialité : clés, comptes, données personnelles](#confidentialité--clés-comptes-données-personnelles)
 - [Mettre à jour · désinstaller](#mettre-à-jour--désinstaller)
@@ -84,12 +84,12 @@ Le code est sous licence MIT : forks, idées et retours bienvenus, ici ou dans l
 
 ### L'île
 
-- **Au survol**, l'encoche s'ouvre en carte : accueil (batterie, mémoire, prochain rendez-vous, Pomodoro), presse-papier, captures, moniteur, musique, agenda, étagère, miroir.
+- **Au survol**, l'encoche s'ouvre en carte : accueil (batterie, mémoire, prochain rendez-vous, Pomodoro), contrôles, presse-papier, captures, moniteur, musique, agenda, pense-bête, étagère, miroir.
 - **Pas d'ouverture intempestive** : il faut que le pointeur s'**arrête** sur l'encoche (délai réglable). Traverser la zone pour cliquer un onglet de navigateur n'ouvre rien.
 - **Molette** au-dessus de l'encoche pour ouvrir ou fermer.
 - **HUD de volume** dans l'encoche (désactivable : macOS affiche déjà le sien).
 - **Tout se règle** dans Réglages › Fonctionnalités : onglets affichés et leur ordre, éléments de l'accueil (Pomodoro, RAM, calendrier…), options de l'onglet Musique.
-- **Plusieurs écrans** : dans **Réglages › Encoche**, choisis où vit l'île — un écran fixe (celui du MacBook par défaut), l'écran sous le pointeur, ou tous les écrans. Sur un écran sans encoche, elle se replie en un petit onglet 🦦 au milieu de la barre des menus : survole-le ou clique-le pour l'ouvrir. L'onglet s'efface tant qu'une app est en plein écran sur cet écran (film, présentation, jeu), sauf pendant un Live.
+- **Plusieurs écrans** : dans **Réglages › Encoche**, choisis où vit l'île — un écran fixe (celui du MacBook par défaut), l'écran sous le pointeur, ou tous les écrans. Sur un écran sans encoche (écran externe, Mac sans encoche), elle devient une **pastille 🦦 flottante** en verre au milieu de la barre des menus : survole-la ou clique-la, elle se déploie en une carte arrondie sur ses quatre coins, détachée du bord de l'écran. Repliée, la pastille s'élargit pour montrer le **temps du Pomodoro** en cours ou un petit égaliseur quand de la **musique** joue (désactivable dans Réglages › Encoche). Elle s'efface tant qu'une app est en plein écran sur cet écran (film, présentation, jeu), sauf pendant un Live.
 - **Loutre de compagnie** en option : voir [ci-dessous](#la-loutre-de-compagnie).
 - Design Liquid Glass, réglages fins de taille et de position par écran. **Apparence** (Réglages › Apparence) : style OtterIsland, style **Système** qui suit le mode clair / sombre, le Liquid Glass transparent / teinté et la couleur du thème de macOS, ou Personnalisé : couleur d'accentuation (dont celle du système), teinte et opacité du verre, Liquid Glass / verre dépoli / opaque, contraste du texte — avec aperçu en direct.
 
@@ -113,6 +113,19 @@ Une fois activée, elle se loge en version compacte dans la rangée des onglets 
 
 Et elle réagit sur le moment : coquillage lancé quand tu approuves une action Claude Code, flash à chaque capture d'écran, fichier attrapé au vol sur l'étagère, étirement de soulagement à la fin d'un Pomodoro. Elle s'efface pendant le Live.
 
+### Contrôles : luminosité de chaque écran, anti-veille, micro
+
+L'onglet **Contrôles** (curseurs) regroupe les réglages qu'on va d'habitude chercher dans le Centre de contrôle ou sur les boutons de l'écran :
+
+- **Luminosité de chaque écran**, un curseur par écran : celui du Mac, et les **écrans externes** (deuxième, troisième…). Les écrans Apple sont pilotés par macOS ; les autres par **DDC/CI**, le protocole qui passe par le câble USB-C, Thunderbolt ou DisplayPort et que la plupart des moniteurs acceptent. Si un écran ne répond pas (certains adaptateurs HDMI, docks DisplayLink, DDC désactivé dans le menu du moniteur), OtterIsland **assombrit l'image** à la place : le rétroéclairage ne bouge pas, mais l'écran fatigue moins les yeux le soir.
+- **Volume**, avec coupure du son d'un clic sur l'icône.
+- **Anti-veille** : garde l'écran allumé le temps d'une présentation ou d'un long téléchargement. Clic droit pour une durée (30 min, 1 h, 2 h), sinon jusqu'à ce que tu la coupes.
+- **Micro** : coupe ou rouvre le micro d'entrée pour toutes les apps d'un coup.
+- **Apparence** : bascule clair / sombre.
+- **Écrans** : éteint tous les écrans immédiatement, sans mettre le Mac en veille.
+
+Aucune autorisation requise.
+
 ### Presse-papier
 
 - **⌥V** (modifiable) depuis n'importe quel champ de texte : l'historique s'ouvre, un clic colle l'élément là où tu étais.
@@ -133,6 +146,7 @@ Et elle réagit sur le moment : coquillage lancé quand tu approuves une action 
 - **Chaleur** : température de la puce et ventilateurs (lus dans le SMC), charge sur 1/5/15 min, qui fait chauffer.
 - **Applications** regroupées (les 30 processus de Chrome comptent comme une app), processus système expliqués (Spotlight qui indexe, iCloud qui synchronise…), quitter ou forcer l'arrêt.
 - **Historique sur 14 jours** : les apps — et les pages web — qui ralentissent ton Mac **régulièrement**.
+- **Batterie** : capacité maximale par rapport au neuf (en % et en mAh), nombre de cycles, état, chargeur branché et sa puissance — avec un avertissement « batterie usée » sous 80 %.
 - **Rapport Markdown** exportable.
 
 ### Live — mode présentateur
@@ -157,9 +171,10 @@ Bouton **● Live** dans l'île, ou **⌃⌥L**. Le témoin ● apparaît sur la
 
 Un bouton de l'accueil **verrouille tout le clavier** le temps de le nettoyer : aucune touche ne déclenche quoi que ce soit. Un clic dans l'île le déverrouille — jamais une touche, puisqu'elles sont bloquées.
 
-### Agenda, musique, étagère, miroir, Pomodoro
+### Agenda, pense-bête, musique, étagère, miroir, Pomodoro
 
-- **Agenda** : évènements des prochaines 24 h et rappels, à cocher depuis l'île.
+- **Agenda** : évènements des prochaines 24 h et rappels, à cocher depuis l'île. Le bouton **Rejoindre** trouve le lien de visio même quand il est rangé dans le champ « lieu » de l'évènement. Une **cloche** sur chaque évènement à venir programme une alarme (15 min avant par défaut, ou 5 min, 30 min, 1 h).
+- **Pense-bête** : des notes courtes à cocher, tapées directement dans l'île, avec une alarme facultative. À l'heure dite, l'île s'ouvre sur le pense-bête, la loutre agite sa cloche et une notification part.
 - **Musique** : titre, pochette, progression et contrôles pour **Spotify** et **Apple Music**, volume et coupure du son, bouton pour ouvrir le lecteur (ou le lancer quand rien ne joue).
 - **Étagère** : glisse des fichiers sur l'encoche pour les garder sous la main, envoi **AirDrop**.
 - **Miroir** : la caméra, pour vérifier sa tête avant une visio. Choix de la caméra (intégrée, USB, iPhone), image en miroir ou telle que les autres te verront, cadrage plein ou complet. **Fond et effets…** ouvre le miroir en grand avec les effets vidéo de macOS — arrière-plan, mode Portrait, Lumière studio, Cadre centré — pour te préparer.
@@ -168,18 +183,29 @@ Un bouton de l'accueil **verrouille tout le clavier** le temps de le nettoyer : 
 ### Raccourcis et barre des menus
 
 - **Raccourcis** : épingle des apps, des dossiers ou fichiers, des liens et des raccourcis de l'app Raccourcis de macOS. Les trois premiers s'affichent en bas de l'accueil, une flèche › montre les autres ; un onglet dédié (éclair) est activable. À gérer dans **Réglages › Raccourcis et barre**.
-- **Plier la barre des menus** : quand une app a un long menu, macOS cache sans prévenir les icônes de droite qui ne tiennent plus. Active la flèche dans les réglages, range avec ⌘-glisser à gauche du trait │ les icônes dont tu n'as pas besoin en permanence : un clic sur la flèche (ou depuis l'onglet Raccourcis) les cache ou les montre. Aucune autorisation requise.
+- **Icônes cachées de la barre des menus** : quand une app a un long menu ou que l'encoche prend la place, macOS cache sans prévenir les icônes de droite qui ne tiennent plus. Active le **point** dans les réglages : un clic dessus (ou depuis l'onglet Raccourcis) déroule les icônes cachées **sur une ligne, juste sous la barre**, chacune représentée par l'icône de son app. Un clic sur l'une d'elles ouvre son menu ; le bouton ⋯ montre toutes les icônes. Demande l'autorisation Accessibilité.
 
-### Assistants IA : Claude Code et Codex
+### Assistants IA : Claude Code, Cowork et Codex
 
 Dans **Réglages › Assistants IA**, choisis les assistants à suivre :
 
-- **Statistiques** dans l'onglet **Assistants IA**, sur la journée, 7 jours ou 30 jours : **temps actif**, **conversations**, **tokens** et **temps par projet** (un dépôt git = un projet, les worktrees de Claude Code sont rattachés à leur dépôt), avec le détail jour par jour. Le temps actif compte les échanges séparés de moins de 5 minutes. Lu dans les journaux de session sur ce Mac (`~/.claude/projects`, `~/.codex/sessions`), rien n'est envoyé nulle part. Les journaux ne sont relus **que quand tu ouvres l'onglet** (ou au clic sur ↻) : un premier relevé de 600 Mo prend moins de 2 secondes, les suivants ne lisent que ce qui a été ajouté.
+- **Statistiques** dans l'onglet **Assistants IA**, sur la journée, 7 jours ou 30 jours : **temps actif**, **conversations**, **tokens** et **temps par projet** (un dépôt git = un projet, les worktrees de Claude Code sont rattachés à leur dépôt), avec le détail jour par jour. Le temps actif compte les échanges séparés de moins de 5 minutes. Lu dans les journaux de session sur ce Mac (`~/.claude/projects`, `~/.codex/sessions`, et pour **Cowork** — à activer dans les réglages — les sessions de l'app Claude dans `~/Library/Application Support/Claude`), rien n'est envoyé nulle part. Les journaux ne sont relus **que quand tu ouvres l'onglet** (ou au clic sur ↻) : un premier relevé de 600 Mo prend moins de 2 secondes, les suivants ne lisent que ce qui a été ajouté.
 - **Demandes** : « Claude veut utiliser Bash », « Claude attend ta réponse », « Codex a terminé » s'affichent dans le sous-menu **Demandes** de cet onglet, avec une pastille sur l'onglet et la loutre qui lève la tête, **sans jamais bloquer le reste de l'île**. Tu peux approuver, refuser, **ignorer** une demande périmée, ou tout ignorer ; elles disparaissent seules après une heure. Pour Claude Code, un clic sur **Brancher** ajoute le hook nécessaire (avec copie de sauvegarde de `~/.claude/settings.json`) ; pour Codex, une ligne à coller dans `~/.codex/config.toml`.
 
 Le suivi de Codex est écrit d'après sa documentation, sans avoir pu l'essayer. L'app ChatGPT ne laisse rien de lisible sur le Mac : elle ne peut pas être suivie.
 
 Pour tes propres scripts, l'**inbox par dossier** reste disponible : voir [docs/CLAUDE_CODE.md](docs/CLAUDE_CODE.md).
+
+### Développeur : profils GitHub, projets, connexions
+
+Un onglet pour celles et ceux qui codent, **décoché au départ** : active-le dans **Réglages › Fonctionnalités**.
+
+- **Profil GitHub**, toujours en haut : une pastille par compte connecté à la ligne de commande de GitHub (`gh`), le compte actif en couleur. Un clic bascule (`gh auth switch`) : tes prochaines commandes `gh`, et tes `git push` en HTTPS si `gh` gère tes identifiants git, partent du bon compte. OtterIsland ne lit ni ne stocke aucun jeton : tout reste dans le trousseau, géré par `gh`.
+- **Projets** : les dossiers où tu as lancé Claude Code et les dépôts de `~/Developer`, `~/Projects`…, les plus récents d'abord. Un bouton ouvre un terminal dans le dossier (Terminal, iTerm, Warp, Ghostty… au choix dans les réglages), un autre la page du dépôt, un troisième ses demandes de fusion. Quand un dépôt appartient à un de tes comptes qui n'est **pas** le profil actif, la ligne le signale et bascule d'un clic — fini le push refusé parce qu'on était sur l'autre compte.
+- **Connexions** : les **serveurs locaux** en écoute (ton `npm run dev`, un Django, une base de données), avec le dossier d'où ils tournent, un bouton pour les ouvrir dans le navigateur et un autre pour les arrêter (deux clics, pour éviter l'accident) ; et les **hôtes SSH** de `~/.ssh/config`, avec un voyant quand une session est ouverte et un bouton pour s'y connecter.
+- **Outils** : les versions de git, gh, node, npm, pnpm, bun, deno, python, swift, go, cargo, docker et Homebrew installés.
+
+Aucune autorisation requise. Seuls les noms d'hôtes et d'utilisateurs de `~/.ssh/config` sont lus, jamais les clés.
 
 ## Autorisations macOS
 
@@ -187,14 +213,15 @@ OtterIsland ne demande une autorisation **qu'au moment où une fonction en a bes
 
 | Autorisation | Pourquoi | Fonctions concernées | Où l'activer |
 |---|---|---|---|
-| **Accessibilité** | Simuler ⌘V, lire le texte affiché et les titres de fenêtres | Collage depuis le presse-papier, masquage des clés pendant le Live, touches affichées, titres de pages dans le Moniteur | Réglages Système › Confidentialité et sécurité › Accessibilité |
+| **Accessibilité** | Simuler ⌘V, lire le texte affiché, les titres de fenêtres et les icônes de la barre des menus, ouvrir leur menu | Collage depuis le presse-papier, masquage des clés pendant le Live, touches affichées, titres de pages dans le Moniteur, icônes cachées de la barre des menus | Réglages Système › Confidentialité et sécurité › Accessibilité |
 | **Surveillance des saisies** (avec l'Accessibilité) | Bloquer le clavier | Nettoyage du clavier | … › Surveillance des saisies |
 | **Calendriers** et **Rappels** | Lire tes évènements et rappels | Agenda, prochain rendez-vous de l'accueil | … › Calendriers / Rappels |
 | **Caméra** | Afficher l'image de la caméra | Miroir | … › Caméra |
 | **Automatisation** (Spotify, Musique, System Events) | Lire le morceau en cours, piloter la lecture, demander un redémarrage | Musique, bouton « Redémarrer » du Moniteur | … › Automatisation |
+| **Notifications** | Te prévenir à l'heure d'une alarme | Pense-bête, alarmes de l'agenda | … › Notifications |
 | **Ouverture au démarrage** | Se lancer à l'ouverture de session | Réglages › Général | Réglages Système › Général › Ouverture |
 
-**Aucune autre autorisation** : pas d'enregistrement de l'écran, pas de micro, pas de localisation, pas de contacts.
+**Aucune autre autorisation** : pas d'enregistrement de l'écran, pas de micro (le bouton Micro des Contrôles coupe l'entrée audio sans jamais l'écouter), pas de localisation, pas de contacts.
 
 > Après une mise à jour, macOS peut décocher une autorisation si l'app n'est pas signée avec une identité stable : décoche puis recoche-la. Les builds officielles sont signées pour l'éviter ([docs/SIGNING.md](docs/SIGNING.md)).
 
@@ -263,6 +290,7 @@ Des utilisateurs adaptent OtterIsland à leur façon de travailler. Voici leurs 
 
 | Fork | Par | Ce qu'il ajoute |
 |---|---|---|
+| [Bento](https://github.com/ProjetsElodie/Bento) | [@ProjetsElodie](https://github.com/ProjetsElodie) | Une version sans encoche : un panneau qui se déroule depuis la barre des menus, sa propre mascotte, et plusieurs modules repris ici — **pense-bête et alarmes**, **santé de la batterie**, **suivi de Cowork**, lien de visio trouvé dans le lieu d'un évènement. Merci ! |
 | *Le tien ici ?* | | |
 
 **Pour ajouter ton fork** : ouvre une PR qui ajoute une ligne à ce tableau (lien vers ton dépôt, ton pseudo GitHub, une phrase sur ce qu'il apporte), ou signale-le dans les [issues](https://github.com/RoYaL63/OtterIsland/issues). Garde-le public pour que d'autres en profitent. Et si un de tes modules peut servir à tout le monde, propose-le aussi en PR sur ce dépôt : je l'intégrerai volontiers.

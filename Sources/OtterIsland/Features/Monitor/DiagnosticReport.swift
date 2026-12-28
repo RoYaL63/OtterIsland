@@ -63,6 +63,20 @@ enum DiagnosticReport {
             let state = battery.isCharging ? "en charge"
                 : (battery.percentage >= 100 ? "pleine" : "sur batterie")
             out += "| Batterie | \(battery.percentage) % | \(state) |\n"
+            if let health = battery.health {
+                if let percent = health.maximumCapacityPercent {
+                    let mAh = health.nominalCapacity.flatMap { nominal in
+                        health.designCapacity.map { "\(nominal) / \($0) mAh, " }
+                    } ?? ""
+                    out += "| Capacité maximale | \(percent) % | \(mAh)état \(health.condition.label.lowercased()) |\n"
+                }
+                if let cycles = health.cycleCount {
+                    out += "| Cycles de charge | \(cycles) | |\n"
+                }
+                if battery.isPluggedIn, let watts = health.adapterWatts {
+                    out += "| Chargeur | \(watts) W | \(health.adapterName ?? "") |\n"
+                }
+            }
         }
         out += "\n"
 

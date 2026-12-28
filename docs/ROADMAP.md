@@ -26,6 +26,9 @@ Chaque feature demandée, son état, et comment on l'aborde. Un module = un doss
 |---|---|---|
 | 📆 Calendrier | EventKit, `EKEventStore`, prochains évènements (24 h) dans l'onglet Agenda | ✅ `CalendarProvider` |
 | ☑️ Rappels | EventKit rappels non terminés dans l'onglet Agenda | ✅ (affichage ; cocher = à venir) |
+| 📝 Pense-bête | Notes à cocher avec alarme, cloche sur les évènements de l'agenda, notification | ✅ `MemoStore` / `MemosPanel` (repris du fork Bento) |
+| 🧑‍💻 Onglet Développeur | Bascule de profil `gh`, projets récents, serveurs locaux, hôtes SSH, versions des outils | ✅ `DevHub` / `DeveloperPanel` (masqué par défaut) |
+| 🧑‍💻 Développeur, suite | Identité git par profil, mises à jour Homebrew, PR en attente de relecture | ⏳ à venir |
 | 📚 Shelf + AirDrop | Onglet Étagère : dépôt drag & drop, re-glisser, `NSSharingService` .sendViaAirDrop | ✅ `ShelfModel` / `ShelfPanel` |
 
 ## Milestone 4 — Interaction et écran
@@ -35,7 +38,12 @@ Chaque feature demandée, son état, et comment on l'aborde. Un module = un doss
 | 👆🏻 Gestes | Molette globale au-dessus de l'encoche pour ouvrir/fermer | ✅ `GestureController` (swipe/tap avancés à venir) |
 | 🖥️ Tailles d'encoche fines | Réglages largeur + débordement (par écran = à venir) | ⏳ partiel |
 | 📷 Miroir | `AVCaptureSession` + preview layer dans l'onglet Miroir | ✅ `MirrorPanel` |
-| 🔋 Charge détaillée | Temps restant, cycles, santé (IOKit `AppleSmartBattery`) | ⏳ à venir |
+| 🔋 Charge détaillée | Capacité maximale, cycles, état, chargeur (IOKit `AppleSmartBattery`), onglet Batterie du Moniteur | ✅ `BatteryHealth` / `BatteryHealthView` (repris du fork Bento) |
+| 🫧 Pastille flottante | Écran sans encoche : capsule en verre dans la barre des menus, carte arrondie détachée, activité (Pomodoro, musique) | ✅ `IslandPill` / `NotchShape.isFloating` |
+| 🔆 Luminosité par écran | DisplayServices (écran du Mac), DDC/CI (écrans externes), repli gamma | ✅ `DisplayBrightnessController` / `DDC` |
+| 🎛️ Onglet Contrôles | Luminosité, volume, anti-veille, micro, apparence, extinction des écrans | ✅ `ControlsPanel` |
+| ⌨️ Touches de luminosité | Router F1/F2 vers l'écran sous le pointeur | ⏳ à venir |
+| 🎚️ DDC étendu | Contraste, volume et source d'entrée des moniteurs | ⏳ à venir |
 | 🎚️ HUD volume | CoreAudio, HUD sous l'encoche | ✅ `VolumeMonitor` (n'écrase pas encore le HUD natif) |
 | 🚀 Lancement au démarrage | `SMAppService` | ✅ `LaunchAtLogin` |
 | 🍅 Pomodoro + actions vibe | Minuteur focus, lancer Claude Code | ✅ `PomodoroTimer` / `QuickActions` |

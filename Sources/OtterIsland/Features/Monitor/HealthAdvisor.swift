@@ -22,6 +22,7 @@ enum HealthAdvisor {
         case cpu = "Processeur"
         case storage = "Stockage"
         case system = "Système"
+        case battery = "Batterie"
         case habits = "Habitudes"
     }
 
@@ -64,6 +65,7 @@ enum HealthAdvisor {
         out += ram(monitor: monitor, memory: memory)
         out += storage(monitor: monitor)
         out += system(monitor: monitor, memory: memory)
+        out += batteryWear(battery: battery)
         if let history { out += habits(history: history, monitor: monitor) }
         return out.sorted { $0.severity > $1.severity }
     }
@@ -282,6 +284,22 @@ enum HealthAdvisor {
             )]
         }
         return []
+    }
+
+    // MARK: Batterie
+
+    /// Seuil d'Apple : sous 80 % de capacité maximale, ou quand macOS déclare
+    /// « Réparation conseillée », la batterie est considérée comme usée.
+    private static func batteryWear(battery: BatteryMonitor) -> [Finding] {
+        guard let health = battery.health, health.isWorn else { return [] }
+        let percent = health.maximumCapacityPercent.map { "\($0) %" } ?? "réduite"
+        let cycles = health.cycleCount.map { ", après \($0) cycles" } ?? ""
+        return [Finding(
+            id: "battery.wear", severity: .advice, category: .battery,
+            icon: "battery.25",
+            title: "Batterie usée : capacité \(percent)",
+            detail: "La batterie stocke nettement moins qu'à neuf\(cycles), d'où une autonomie plus courte. Rien d'urgent : un Apple Store ou un réparateur peut la remplacer quand l'autonomie devient gênante."
+        )]
     }
 
     // MARK: Habitudes

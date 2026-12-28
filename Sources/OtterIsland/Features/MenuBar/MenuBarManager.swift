@@ -1,36 +1,45 @@
 import AppKit
 import Combine
+import SwiftUI
 
-/// Plie la barre des menus pour garder de la place.
+/// Le point de la barre des menus : un clic déroule, juste en dessous, les
+/// icônes que macOS a cachées.
 ///
 /// Quand une app a un long menu (Chrome, Xcode…) et que l'encoche mange le
 /// milieu de la barre, macOS cache SANS PRÉVENIR les icônes de droite qui ne
-/// tiennent plus. Ici, l'utilisateur choisit lesquelles peuvent disparaître :
+/// tiennent plus : elles existent toujours, mais on ne peut plus les atteindre.
 ///
-///     [icônes à cacher]  │  ‹  🦦  [icônes toujours visibles] [système]
-///                        ↑  ↑
-///                séparateur  flèche
+///     Fichier  Édition  …   ▓encoche▓   [icônes visibles]  ●  🦦  [système]
+///                                                          │
+///                                   ╭──────────────────────┴─╮
+///                                   │ Icônes cachées  ◻ ◻ ◻ ⋯ │
+///                                   ╰────────────────────────╯
 ///
-/// Il range avec ⌘-glisser à gauche du séparateur les icônes dont il n'a pas
-/// besoin en permanence. Replié, le séparateur s'élargit à 10 000 pt et
-/// repousse tout ce qui est à sa gauche hors de l'écran ; un clic sur la
-/// flèche les fait revenir. Technique de Hidden Bar et d'Ice : aucune
-/// autorisation, marche sur toutes les versions de macOS.
+/// La rangée montre l'icône de l'app propriétaire de chaque icône cachée ; un
+/// clic ouvre son menu. Tout passe par l'Accessibilité (`MenuBarScanner`).
+///
+/// Auparavant, ce module pliait la barre à la manière de Hidden Bar : une
+/// flèche et un trait │, et un séparateur de 10 000 pt qui poussait hors de
+/// l'écran les icônes rangées à sa gauche. Il fallait tout ranger à la main,
+/// et ce qu'on faisait réapparaître retombait aussitôt sous l'encoche.
 @MainActor
-final class MenuBarManager {
+final class MenuBarManager: NSObject {
     private let settings: OtterSettings
-    private var toggleItem: NSStatusItem?
-    private var separatorItem: NSStatusItem?
-    private(set) var isCollapsed = false
-    private var autoCollapseTimer: Timer?
+    private var dotItem: NSStatusItem?
+    private let strip = MenuBarStripController()
     private var cancellables = Set<AnyCancellable>()
-
-    /// Largeur du séparateur replié : assez pour pousser n'importe quelle
-    /// barre hors de l'écran, même sur un écran 6K.
-    private static let collapsedLength: CGFloat = 10_000
 
     init(settings: OtterSettings) {
         self.settings = settings
+        super.init()
+        strip.model.onPress = { [weak self] item in self?.press(item) }
+        strip.model.onRequestPermission = { [weak self] in
+            // La demande de macOS s'ouvre dans les Réglages Système : on
+            // referme pour ne pas rester par-dessus.
+            self?.strip.close()
+            Paster.ensureAccessibility()
+        }
+        strip.onClose = { [weak self] in self?.refreshDot() }
     }
 
     func start() {
@@ -46,133 +55,161 @@ final class MenuBarManager {
     // MARK: Mise en place
 
     private func install() {
-        guard toggleItem == nil else { return }
-        // Ordre de création = ordre d'apparition de droite à gauche : la
-        // flèche d'abord (à gauche de la loutre), le séparateur ensuite (à
-        // gauche de la flèche). `autosaveName` garde ensuite la place que
-        // l'utilisateur leur donne.
-        let toggle = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        toggle.autosaveName = "OtterIslandMenuBarToggle"
-        toggle.button?.target = self
-        toggle.button?.action = #selector(toggleClicked)
-        toggle.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
-        toggleItem = toggle
-
-        let separator = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        separator.autosaveName = "OtterIslandMenuBarSeparator"
-        separator.button?.title = "│"
-        separator.button?.font = .systemFont(ofSize: 13, weight: .ultraLight)
-        separator.button?.alphaValue = 0.5
-        separator.button?.toolTip = "OtterIsland : glisse avec ⌘ à gauche de ce trait les icônes à cacher"
-        separatorItem = separator
-
-        isCollapsed = false
-        refreshToggle()
-        if settings.menuBarCollapseAtLaunch {
-            // Laisse à la barre le temps de placer les items avant de mesurer.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.collapse() }
-        }
+        guard dotItem == nil else { return }
+        // Même nom d'enregistrement que l'ancienne flèche : le point reprend
+        // la place que l'utilisateur lui avait donnée.
+        let item = NSStatusBar.system.statusItem(withLength: 22)
+        item.autosaveName = "OtterIslandMenuBarToggle"
+        item.button?.target = self
+        item.button?.action = #selector(dotClicked)
+        item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        dotItem = item
+        refreshDot()
     }
 
     private func uninstall() {
-        autoCollapseTimer?.invalidate()
-        if let toggleItem { NSStatusBar.system.removeStatusItem(toggleItem) }
-        if let separatorItem { NSStatusBar.system.removeStatusItem(separatorItem) }
-        toggleItem = nil
-        separatorItem = nil
-        isCollapsed = false
+        strip.close()
+        if let dotItem { NSStatusBar.system.removeStatusItem(dotItem) }
+        dotItem = nil
     }
 
-    // MARK: Plier / déplier
+    private func refreshDot() {
+        guard let button = dotItem?.button else { return }
+        let isOpen = strip.isVisible
+        button.image = Self.dotImage(color: NSColor(Otter.accent), isOpen: isOpen)
+        button.setAccessibilityLabel(isOpen ? "Refermer les icônes cachées" : "Afficher les icônes cachées")
+        button.toolTip = "Icônes cachées de la barre des menus (clic droit : mode d'emploi)"
+    }
 
-    @objc private func toggleClicked() {
-        // Clic droit : le rappel de fonctionnement, plutôt qu'un menu caché.
-        if NSApp.currentEvent?.type == .rightMouseUp {
-            showHelp()
-            return
+    /// Un point plein de la couleur d'accent : visible sur une barre claire
+    /// comme sombre, là où une image « modèle » se fondrait parmi les autres.
+    /// Ouvert, il devient une cible (point dans un anneau).
+    private static func dotImage(color: NSColor, isOpen: Bool) -> NSImage {
+        let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { rect in
+            let diameter: CGFloat = isOpen ? 5 : 9
+            color.setFill()
+            NSBezierPath(ovalIn: NSRect(x: rect.midX - diameter / 2, y: rect.midY - diameter / 2,
+                                        width: diameter, height: diameter)).fill()
+            if isOpen {
+                color.setStroke()
+                let ring = NSBezierPath(ovalIn: rect.insetBy(dx: 3.5, dy: 3.5))
+                ring.lineWidth = 1.5
+                ring.stroke()
+            }
+            return true
         }
-        isCollapsed ? expand() : collapse()
+        image.isTemplate = false
+        return image
     }
 
-    /// Bascule depuis l'île ou le menu de la loutre.
+    // MARK: Ouvrir / refermer
+
+    @objc private func dotClicked() {
+        if NSApp.currentEvent?.type == .rightMouseUp {
+            showContextMenu()
+        } else {
+            toggle()
+        }
+    }
+
+    /// Bascule depuis le point, l'île ou le menu de la loutre.
     func toggle() {
         guard settings.menuBarManagerEnabled else { return }
-        isCollapsed ? expand() : collapse()
+        if strip.isVisible { strip.close() } else { open() }
     }
 
-    func collapse() {
-        guard let separatorItem, !isCollapsed else { return }
-        // Garde-fou : si le séparateur est à DROITE de la flèche, l'élargir
-        // pousserait la flèche elle-même hors de l'écran — plus moyen de
-        // déplier. On refuse et on explique.
-        guard separatorIsLeftOfToggle else {
-            showMisplacedAlert()
-            return
+    private func open() {
+        // Sous le point quand il est à l'écran ; sinon (point lui-même caché
+        // par macOS, ouverture depuis l'île) contre le bord droit de l'écran
+        // où se trouve le pointeur.
+        let dotWindow = dotItem?.button?.window
+        let dotScreen = dotWindow?.screen
+        let mouse = NSEvent.mouseLocation
+        let screen = dotScreen
+            ?? NSScreen.screens.first { $0.frame.contains(mouse) }
+            ?? NSScreen.main
+        guard let screen else { return }
+        let isTrusted = Paster.hasAccessibility
+        // La lecture précédente reste affichée le temps de la nouvelle : la
+        // rangée ne clignote pas à chaque ouverture.
+        if !isTrusted {
+            strip.model.phase = .needsPermission
+        } else if strip.model.items.isEmpty {
+            strip.model.phase = .loading
         }
-        separatorItem.length = Self.collapsedLength
-        separatorItem.button?.title = ""
-        isCollapsed = true
-        refreshToggle()
-    }
+        strip.show(anchorMaxX: dotScreen == nil ? nil : dotWindow?.frame.maxX,
+                   on: screen, autoCloseAfter: settings.menuBarAutoCollapseDelay)
+        refreshDot()
 
-    func expand() {
-        guard let separatorItem, isCollapsed else { return }
-        separatorItem.length = NSStatusItem.variableLength
-        separatorItem.button?.title = "│"
-        isCollapsed = false
-        refreshToggle()
-        scheduleAutoCollapse()
-    }
-
-    /// Replie tout seul après un délai, pour que la barre reste rangée.
-    private func scheduleAutoCollapse() {
-        autoCollapseTimer?.invalidate()
-        let delay = settings.menuBarAutoCollapseDelay
-        guard delay > 0 else { return }
-        autoCollapseTimer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
-            MainActor.assumeIsolated { self?.collapse() }
+        guard isTrusted else { return }
+        scan { [weak self] report in
+            self?.strip.model.items = report.items
+            self?.strip.model.icons = Self.icons(for: report.items)
+            self?.strip.model.phase = .ready
         }
     }
 
-    private var separatorIsLeftOfToggle: Bool {
-        guard let separatorX = separatorItem?.button?.window?.frame.minX,
-              let toggleX = toggleItem?.button?.window?.frame.minX else { return false }
-        return separatorX < toggleX
+    private func scan(then apply: @escaping @MainActor @Sendable (MenuBarScanner.Report) -> Void) {
+        let context = MenuBarScanner.currentContext()
+        DispatchQueue.global(qos: .userInitiated).async {
+            let report = MenuBarScanner.scan(context)
+            Task { @MainActor in apply(report) }
+        }
     }
 
-    private func refreshToggle() {
-        guard let button = toggleItem?.button else { return }
-        // Replié : la flèche pointe vers ce qu'on peut faire réapparaître.
-        let symbol = isCollapsed ? "chevron.left" : "chevron.right"
-        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: isCollapsed ? "Afficher les icônes cachées" : "Cacher les icônes")
-        image?.isTemplate = true
-        button.image = image?.withSymbolConfiguration(.init(pointSize: 11, weight: .semibold))
-        button.toolTip = isCollapsed
-            ? "Afficher les icônes cachées (clic droit : mode d'emploi)"
-            : "Cacher les icônes à gauche du trait │ (clic droit : mode d'emploi)"
+    private static func icons(for items: [MenuBarExtra]) -> [pid_t: NSImage] {
+        var icons: [pid_t: NSImage] = [:]
+        for pid in Set(items.map(\.pid)) {
+            icons[pid] = NSRunningApplication(processIdentifier: pid)?.icon
+        }
+        return icons
     }
 
-    // MARK: Explications
+    private func press(_ item: MenuBarExtra) {
+        // On referme d'abord : le menu de l'icône doit s'ouvrir sans la rangée
+        // par-dessus.
+        strip.close()
+        MenuBarScanner.press(item)
+    }
 
-    private func showHelp() {
+    // MARK: Clic droit
+
+    private func showContextMenu() {
+        guard let button = dotItem?.button, let event = NSApp.currentEvent else { return }
+        let menu = NSMenu()
+        for (title, action) in [("Mode d'emploi…", #selector(showHelp)),
+                                ("Copier le diagnostic", #selector(copyDiagnostic))] {
+            let entry = menu.addItem(withTitle: title, action: action, keyEquivalent: "")
+            entry.target = self
+        }
+        NSMenu.popUpContextMenu(menu, with: event, for: button)
+    }
+
+    @objc private func showHelp() {
         let alert = NSAlert()
-        alert.messageText = "Plier la barre des menus"
+        alert.messageText = "Icônes cachées de la barre des menus"
         alert.informativeText = """
-        Maintiens ⌘ et glisse, à gauche du trait │, les icônes que tu veux pouvoir cacher. La flèche les cache ou les montre.
+        Quand il n'y a plus de place à droite de l'encoche, macOS cache des icônes sans prévenir. Clique sur le point : elles s'affichent sur une ligne, juste en dessous. Un clic sur l'une d'elles ouvre son menu ; le bouton ⋯ montre toutes les icônes.
 
-        Garde à droite de la flèche les icônes dont tu as toujours besoin : quand une app a un long menu, macOS cache celles qui ne tiennent plus, et ce seront alors les moins utiles.
+        Garde le point tout à droite (maintiens ⌘ et glisse-le) pour qu'il ne soit jamais caché lui-même.
         """
         alert.addButton(withTitle: "OK")
         NSApp.activate(ignoringOtherApps: true)
         alert.runModal()
     }
 
-    private func showMisplacedAlert() {
-        let alert = NSAlert()
-        alert.messageText = "Le trait │ doit être à gauche de la flèche"
-        alert.informativeText = "Sinon, plier la barre cacherait aussi la flèche, et tu ne pourrais plus rien faire réapparaître. Maintiens ⌘ et glisse le trait │ à gauche de la flèche, puis réessaie."
-        alert.addButton(withTitle: "OK")
-        NSApp.activate(ignoringOtherApps: true)
-        alert.runModal()
+    /// Le relevé de la dernière lecture (positions, verdict pour chaque
+    /// icône), à joindre à un signalement quand une icône manque à la rangée.
+    @objc private func copyDiagnostic() {
+        guard Paster.hasAccessibility else {
+            Self.copy("Accessibilité non autorisée : aucune icône lisible.")
+            return
+        }
+        scan { report in Self.copy(report.diagnostic) }
+    }
+
+    private static func copy(_ text: String) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
     }
 }

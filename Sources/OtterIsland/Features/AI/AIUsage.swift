@@ -3,11 +3,13 @@ import Combine
 
 /// Assistants de code qu'OtterIsland sait surveiller.
 ///
-/// Les deux écrivent leurs sessions sur le disque, avec les tokens consommés :
+/// Tous écrivent leurs sessions sur le disque, avec les tokens consommés :
 /// on les lit, sans réseau ni clé d'API. ChatGPT (l'app) ne laisse rien de
-/// lisible, d'où son absence.
+/// lisible, d'où son absence. Cowork (dans l'app Claude) garde ses sessions
+/// au même format que Claude Code, dans le dossier de l'app.
 enum AIAssistant: String, CaseIterable, Identifiable {
     case claudeCode
+    case cowork
     case codex
 
     var id: String { rawValue }
@@ -15,6 +17,7 @@ enum AIAssistant: String, CaseIterable, Identifiable {
     var name: String {
         switch self {
         case .claudeCode: return "Claude Code"
+        case .cowork: return "Cowork"
         case .codex: return "Codex"
         }
     }
@@ -22,6 +25,7 @@ enum AIAssistant: String, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .claudeCode: return "sparkle"
+        case .cowork: return "person.2.fill"
         case .codex: return "chevron.left.forwardslash.chevron.right"
         }
     }
@@ -31,6 +35,8 @@ enum AIAssistant: String, CaseIterable, Identifiable {
         let home = FileManager.default.homeDirectoryForCurrentUser
         switch self {
         case .claudeCode: return home.appendingPathComponent(".claude/projects", isDirectory: true)
+        case .cowork:
+            return home.appendingPathComponent("Library/Application Support/Claude/local-agent-mode-sessions", isDirectory: true)
         case .codex: return home.appendingPathComponent(".codex/sessions", isDirectory: true)
         }
     }
