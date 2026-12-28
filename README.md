@@ -183,7 +183,8 @@ Un bouton de l'accueil **verrouille tout le clavier** le temps de le nettoyer : 
 ### Raccourcis et barre des menus
 
 - **Raccourcis** : épingle des apps, des dossiers ou fichiers, des liens et des raccourcis de l'app Raccourcis de macOS. Les trois premiers s'affichent en bas de l'accueil, une flèche › montre les autres ; un onglet dédié (éclair) est activable. À gérer dans **Réglages › Raccourcis et barre**.
-- **Icônes cachées de la barre des menus** : quand une app a un long menu ou que l'encoche prend la place, macOS cache sans prévenir les icônes de droite qui ne tiennent plus. Active le **point** dans les réglages : un clic dessus (ou depuis l'onglet Raccourcis) déroule les icônes cachées **sur une ligne, juste sous la barre**, chacune représentée par l'icône de son app. Un clic sur l'une d'elles ouvre son menu ; le bouton ⋯ montre toutes les icônes. Demande l'autorisation Accessibilité.
+- **Icônes cachées de la barre des menus** : quand une app a un long menu ou que l'encoche prend la place, macOS cache sans prévenir les icônes de droite qui ne tiennent plus. Un **point** apparaît alors tout à droite de la barre, et s'efface quand tout tient à nouveau : un clic dessus (ou depuis l'onglet Raccourcis) déroule toutes les icônes cachées **sur une ligne, juste sous la barre**, chacune représentée par l'icône de son app. Un clic sur l'une d'elles ouvre son menu ; le bouton ⋯ montre toutes les icônes. Dans **Réglages › Raccourcis et barre**, tu peux le garder toujours affiché ou le retirer. Demande l'autorisation Accessibilité.
+- **Icône de la barre des menus** : par défaut l'emoji 🦦 rendu en verre (liseré fin, corps translucide), que macOS colore comme les icônes voisines. **Réglages › Apparence** propose d'autres icônes (empreinte, poisson, vagues, goutte, île) et trois rendus : verre, contour seul, ou couleur ; le point suit le même rendu.
 
 ### Assistants IA : Claude Code, Cowork et Codex
 

@@ -250,9 +250,10 @@ final class OtterSettings: ObservableObject {
         didSet { defaults.set(developerTerminal, forKey: Keys.developerTerminal) }
     }
 
-    /// Point de la barre des menus qui déroule les icônes cachées (`MenuBarManager`).
-    @Published var menuBarManagerEnabled: Bool {
-        didSet { defaults.set(menuBarManagerEnabled, forKey: Keys.menuBarManager) }
+    /// Quand montrer le point de la barre des menus, qui déroule les icônes
+    /// cachées (`MenuBarManager`).
+    @Published var menuBarDot: MenuBarDotMode {
+        didSet { defaults.set(menuBarDot.rawValue, forKey: Keys.menuBarDot) }
     }
 
     /// La rangée d'icônes cachées se referme toute seule après ce délai
@@ -382,7 +383,6 @@ final class OtterSettings: ObservableObject {
             Keys.aiClaudeCode: false,
             Keys.aiCowork: false,
             Keys.aiCodex: false,
-            Keys.menuBarManager: false,
             Keys.shortcutsTab: false,
             Keys.menuBarAutoCollapse: 15.0,
             Keys.musicShowOpenApp: true,
@@ -441,7 +441,7 @@ final class OtterSettings: ObservableObject {
         aiCoworkEnabled = defaults.bool(forKey: Keys.aiCowork)
         aiCodexEnabled = defaults.bool(forKey: Keys.aiCodex)
         aiPeriod = AIPeriod(rawValue: defaults.string(forKey: Keys.aiPeriod) ?? "") ?? .today
-        menuBarManagerEnabled = defaults.bool(forKey: Keys.menuBarManager)
+        menuBarDot = MenuBarDotMode(rawValue: defaults.string(forKey: Keys.menuBarDot) ?? "") ?? .automatic
         shortcutsTabEnabled = defaults.bool(forKey: Keys.shortcutsTab)
         menuBarAutoCollapseDelay = defaults.double(forKey: Keys.menuBarAutoCollapse)
     }
@@ -529,7 +529,7 @@ final class OtterSettings: ObservableObject {
         static let aiCowork = "aiCoworkEnabled"
         static let aiCodex = "aiCodexEnabled"
         static let aiPeriod = "aiPeriod"
-        static let menuBarManager = "menuBarManagerEnabled"
+        static let menuBarDot = "menuBarDotMode"
         static let shortcutsTab = "shortcutsTabEnabled"
         static let menuBarAutoCollapse = "menuBarAutoCollapseDelay"
     }

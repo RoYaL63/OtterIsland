@@ -39,6 +39,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         setupStatusItem()
         // Après la loutre : le point vient se placer à sa gauche.
+        menuBarManager.isOtterHidden = { [weak self] in self?.isStatusItemHidden ?? false }
+        menuBarManager.onOpenOtter = { [weak self] in self?.openStatusMenuAtPointer() }
         menuBarManager.start()
         NotificationCenter.default.addObserver(forName: .otterToggleMenuBar, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.menuBarManager.toggle() }
@@ -98,7 +100,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// gauche perdrait son raccourci.
     private func setupStatusItem() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        item.button?.title = "🦦"
         item.button?.target = self
         item.button?.action = #selector(statusItemClicked)
         item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -122,6 +123,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         statusMenu = menu
         statusItem = item
+        // Icône, rendu, ou accent (pour le rendu en couleur). Les `@Published`
+        // émettent AVANT que la valeur ne change : `receive(on:)` reporte la
+        // lecture au tour de boucle suivant, où elle est à jour.
+        let appearance = OtterAppearance.shared
+        appearance.$menuBarGlyph.map { _ in () }
+            .merge(with: appearance.$menuBarIcon.map { _ in () }, appearance.$revision.map { _ in () })
+            .receive(on: RunLoop.main)
+            .sink { [weak self] in self?.refreshStatusIcon() }
+            .store(in: &cancellables)
+    }
+
+    /// L'icône elle-même, choisie dans Réglages › Apparence : une image
+    /// « modèle » que macOS colore comme les icônes voisines, sauf en couleur.
+    private func refreshStatusIcon() {
+        let appearance = OtterAppearance.shared
+        statusItem?.button?.image = MenuBarArt.image(appearance.menuBarGlyph, style: appearance.menuBarIcon,
+                                                     accent: NSColor(appearance.accent))
+        refreshStatusTitle()
+    }
+
+    /// La loutre est-elle cachée par macOS ? Elle rejoint alors les autres
+    /// icônes sous le point.
+    private var isStatusItemHidden: Bool {
+        guard let window = statusItem?.button?.window else { return false }
+        return !window.occlusionState.contains(.visible)
+    }
+
+    /// Menu de la loutre ouvert au pointeur, quand elle-même n'est pas à l'écran.
+    private func openStatusMenuAtPointer() {
+        statusMenu?.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
     }
 
     @objc private func statusItemClicked() {
@@ -168,17 +199,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var isLive = false
     private var updateAvailable = false
 
-    /// « ● 🦦 » pendant le Live, « 🦦 • » si une mise à jour attend.
+    /// « ● icône » pendant le Live, « icône • » si une mise à jour attend.
     private func refreshStatusTitle() {
+        // Sans image, l'icône est l'emoji : la loutre en couleur.
+        let showsEmoji = statusItem?.button?.image == nil
         let title = NSMutableAttributedString()
         if isLive {
             title.append(NSAttributedString(string: "● ", attributes: [.foregroundColor: NSColor.systemRed]))
         }
-        title.append(NSAttributedString(string: "🦦"))
+        if showsEmoji { title.append(NSAttributedString(string: "🦦")) }
         if updateAvailable {
             title.append(NSAttributedString(string: " •", attributes: [.foregroundColor: NSColor.systemOrange]))
         }
-        statusItem?.button?.attributedTitle = title
+        guard let button = statusItem?.button else { return }
+        button.attributedTitle = title
+        // Le texte ne porte plus que les témoins : celui du Live devant la
+        // loutre, celui des mises à jour derrière.
+        if showsEmoji {
+            button.imagePosition = .noImage
+        } else if title.length == 0 {
+            button.imagePosition = .imageOnly
+        } else {
+            button.imagePosition = isLive ? .imageTrailing : .imageLeading
+        }
+        button.setAccessibilityLabel("OtterIsland")
     }
 
     /// Les réglages ouvrent notre propre fenêtre (voir `SettingsWindowController`

@@ -37,7 +37,7 @@ struct ShortcutsPanel: View {
             }
 
             HStack(spacing: 12) {
-                if settings.menuBarManagerEnabled {
+                if settings.menuBarDot != .never {
                     OtterActionLink(title: "Icônes de la barre", icon: "menubar.arrow.up.rectangle", tint: Otter.accent, action: onToggleMenuBar)
                         .help("Dérouler les icônes que macOS a cachées dans la barre des menus")
                 }
