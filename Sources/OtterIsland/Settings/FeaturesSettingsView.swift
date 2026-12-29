@@ -64,6 +64,21 @@ struct FeaturesSettingsView: View {
             }
 
             Section {
+                Picker(selection: Binding(get: { otterScreen.fillsScreen }, set: { otterScreen.setFillsScreen($0) })) {
+                    Text("Décor entier").tag(false)
+                    Text("Remplir l'écran").tag(true)
+                } label: {
+                    Text("Cadrage")
+                    Text(otterScreen.fillsScreen
+                        ? "Le décor couvre tout l'écran : ses côtés sont rognés sur un écran moins large que lui."
+                        : "Tout le décor reste visible : des marges à ses couleurs complètent un écran moins large que lui.")
+                }
+                Picker(selection: Binding(get: { otterScreen.shuffle }, set: { otterScreen.setShuffle($0) })) {
+                    ForEach(OtterScreenController.Shuffle.allCases, id: \.self) { Text($0.title).tag($0) }
+                } label: {
+                    Text("Changer de décor")
+                    Text("Un décor tiré au hasard parmi ceux téléchargés. « À chaque déverrouillage » vaut aussi quand l'écran se rallume et au lancement d'OtterIsland.")
+                }
                 Toggle(isOn: Binding(get: { otterScreen.followsSun }, set: { _ in otterScreen.toggleSun() })) {
                     Text("Suivre le soleil")
                     Text(otterScreen.followsSun && !otterScreen.status.sunDetail.isEmpty
