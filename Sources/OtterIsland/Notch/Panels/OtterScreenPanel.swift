@@ -4,14 +4,14 @@ import OtterScreenKit
 
 /// Onglet OtterScreen : les fonds d'écran animés, pilotés depuis l'île.
 /// ┌──────────────────────────────────────────────┐
-/// │ ≋  Fond animé                 [Mettre à jour] ◉ │  état, mises à jour (ou « Gérer ici »\n/// │                                                  │  si l'app OtterScreen l'affiche), marche/arrêt
+/// │ ≋  Fond animé              [Mettre à jour] ⤨ ◉ │  état, mises à jour (ou « Gérer ici »\n/// │                                                  │  si l'app OtterScreen l'affiche), marche/arrêt
 /// │    Jour · 24 images/s                            │
 /// └──────────────────────────────────────────────┘
 ///  ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐
 ///  │      │ │     ●│ │  ↓   │ │  ↓   │   ● = mise à jour disponible
 ///  └──────┘ └──────┘ └──────┘ └──────┘   ↓ = pas encore téléchargé
 ///  Rivière   Refuge   Biblio…   Toits
-///  [ Animé | Fixe ]  [ Auto | Jour | Nuit ]  [ ☀ Soleil ]
+///  [ Animé | Fixe ] [ Auto | Jour | Nuit ] [ Entier | Rempli ] [ ☀ Soleil ]
 struct OtterScreenPanel: View {
     @ObservedObject var screen: OtterScreenController
 
@@ -66,6 +66,8 @@ struct OtterScreenPanel: View {
                 ) { screen.updateAll() }
                     .help("Télécharge la nouvelle version des décors marqués d'un point.")
             }
+            // Tant qu'une autre app affiche le fond, ce n'est pas l'île qui tire.
+            if screen.isReady, screen.isOn || screen.otherHostName == nil { shuffleMenu }
             Toggle("Fond animé", isOn: Binding(get: { screen.isOn }, set: { screen.setOn($0) }))
                 .toggleStyle(.switch)
                 .controlSize(.mini)
@@ -74,6 +76,44 @@ struct OtterScreenPanel: View {
                 .disabled(!screen.isReady)
                 .help(screen.isReady ? "Affiche ou retire le fond animé. Éteint, le fond d'écran de macOS revient." : "Choisis d'abord un décor.")
         }
+    }
+
+    /// ⤨ : un autre décor au hasard, chaque jour ou à chaque déverrouillage.
+    private var shuffleMenu: some View {
+        let active = screen.shuffle != .off
+        return Menu {
+            Picker("Changer de décor", selection: Binding(get: { screen.shuffle }, set: { screen.setShuffle($0) })) {
+                ForEach(OtterScreenController.Shuffle.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.inline)
+            Divider()
+            Button("Changer maintenant") { screen.shuffleNow() }
+                .disabled(!screen.canShuffle)
+        } label: {
+            // Couleur posée sur l'image même : le libellé d'un Menu macOS
+            // ignore celle héritée.
+            Image(systemName: "shuffle")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundColor(active ? Otter.onAccent : Otter.textSecondary)
+                .frame(width: 28, height: 22)
+                .contentShape(Capsule())
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .background {
+            if active {
+                Capsule().fill(Otter.accentGradient)
+            } else {
+                Capsule().fill(Otter.tileFill)
+            }
+        }
+        .overlay(SpecularRim(shape: Capsule(), strength: 0.45, lineWidth: 0.75).allowsHitTesting(false))
+        .animation(Otter.selectionMotion, value: active)
+        .help(screen.canShuffle
+            ? "Décor au hasard, parmi ceux téléchargés : \(screen.shuffle.title.lowercased()). « À chaque déverrouillage » vaut aussi quand l'écran se rallume et au lancement d'OtterIsland."
+            : "Décor au hasard : télécharge au moins deux décors pour qu'il y ait de quoi changer.")
     }
 
     /// Deux moteurs à la fois : seulement avec une ancienne app OtterScreen.
@@ -145,6 +185,11 @@ struct OtterScreenPanel: View {
                 selection: screen.phase,
                 help: "Auto : le décor passe du jour à la nuit avec l'heure."
             ) { screen.setPhase($0) }
+            OtterSegments(
+                options: [(false, "Entier"), (true, "Rempli")],
+                selection: screen.fillsScreen,
+                help: "Entier : tout le décor reste visible, avec des marges à ses couleurs sur un écran moins large que lui. Rempli : le décor couvre tout l'écran, quitte à rogner ses côtés."
+            ) { screen.setFillsScreen($0) }
             sunChip
         }
         .opacity(screen.isReady ? 1 : 0.4)

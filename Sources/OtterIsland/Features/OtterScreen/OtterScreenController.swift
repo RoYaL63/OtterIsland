@@ -36,11 +36,28 @@ final class OtterScreenController: ObservableObject {
     /// Jour, nuit, ou selon l'heure : la moitié « quand » du mode d'affichage.
     enum Phase: Hashable { case automatic, day, night }
 
+    /// Quand un autre décor est tiré au hasard, parmi ceux téléchargés.
+    enum Shuffle: String, CaseIterable {
+        case off, daily, unlock
+
+        var title: String {
+            switch self {
+            case .off: return "Jamais"
+            case .daily: return "Chaque jour"
+            case .unlock: return "À chaque déverrouillage"
+            }
+        }
+    }
+
     @Published private(set) var decors: [Decor] = []
     @Published private(set) var thumbnails: [String: NSImage] = [:]
     @Published private(set) var isOn = false
     @Published private(set) var selectedID: String?
     @Published private(set) var mode = DisplayMode.adaptive
+    /// Cadrage : faux, le panorama entier (marges aux couleurs du décor sur un
+    /// écran moins large que lui) ; vrai, l'écran rempli, côtés rognés.
+    @Published private(set) var fillsScreen = false
+    @Published private(set) var shuffle = Shuffle.off
     @Published private(set) var status = ScreenEngine.Status()
     @Published private(set) var followsSun = false
     @Published private(set) var dawn = 7.0
@@ -55,6 +72,8 @@ final class OtterScreenController: ObservableObject {
 
     var updateCount: Int { decors.filter { $0.availability == .updateAvailable }.count }
     var hasInstalledDecor: Bool { decors.contains(where: \.isInstalled) }
+    /// Il faut au moins deux décors téléchargés pour en changer.
+    var canShuffle: Bool { decors.filter(\.isInstalled).count > 1 }
     /// Vrai dès qu'un décor installé peut être affiché.
     var isReady: Bool { engine != nil || isPreview }
 
@@ -66,11 +85,16 @@ final class OtterScreenController: ObservableObject {
     private var lastCheck: Date?
     private var timer: Timer?
     private var observers: [NSObjectProtocol] = []
+    private var isLocked = false
+    private var lastAutomaticShuffle = Date.distantPast
 
     private enum Keys {
         static let isOn = "otterScreenOn"
         /// Préfixe des réglages du moteur (décor, mode, soleil, horaires).
         static let engine = "otterScreen"
+        static let shuffle = "otterScreenShuffle"
+        /// Début du jour du dernier tirage quotidien.
+        static let shuffleDay = "otterScreenShuffleDay"
     }
 
     /// Identifiants de l'app autonome, sous son nom actuel et l'ancien.
@@ -79,7 +103,10 @@ final class OtterScreenController: ObservableObject {
     /// Aperçu de design : un état figé, sans moteur ni réseau.
     private let isPreview: Bool
 
-    private init() { isPreview = false }
+    private init() {
+        isPreview = false
+        shuffle = Shuffle(rawValue: defaults.string(forKey: Keys.shuffle) ?? "") ?? .off
+    }
 
     /// Pour les aperçus de design et les images du site.
     init(previewDecors: [Decor], thumbnails: [String: NSImage], selectedID: String?, isOn: Bool, status: ScreenEngine.Status) {
@@ -111,6 +138,7 @@ final class OtterScreenController: ObservableObject {
             MainActor.assumeIsolated { self?.lookForOtherHost() }
         })
         lookForOtherHost()
+        observeShuffleMoments()
 
         // Les mises à jour de décors : au lancement, puis quatre fois par jour,
         // seulement pour qui s'en sert.
@@ -180,6 +208,8 @@ final class OtterScreenController: ObservableObject {
             engine.onChange = { [weak self] in self?.reflect() }
             engine.onDisplaced = { [weak self] _ in self?.displaced() }
             self.engine = engine
+            // Avant d'afficher : le décor de la veille n'est pas entrevu.
+            shuffleIfDue()
         }
         reflect()
         resumeIfFree()
@@ -197,6 +227,7 @@ final class OtterScreenController: ObservableObject {
         guard let engine else { return }
         selectedID = engine.scene.id
         mode = engine.mode
+        fillsScreen = engine.fillsScreen
         status = engine.status
         followsSun = engine.followsSun
         dawn = engine.hour(for: .dawn)
@@ -322,6 +353,72 @@ final class OtterScreenController: ObservableObject {
         case (false, .night): mode = .stillNight
         }
         engine?.select(mode)
+    }
+
+    /// Le même cadrage pour tous les écrans : c'est sur le moins large que
+    /// « rempli » rogne le plus.
+    func setFillsScreen(_ fill: Bool) { engine?.setFillScreen(fill) }
+
+    // MARK: Décor au hasard
+
+    func setShuffle(_ value: Shuffle) {
+        shuffle = value
+        defaults.set(value.rawValue, forKey: Keys.shuffle)
+        // Le décor affiché reste celui du jour : le premier tirage attend demain.
+        if value == .daily { defaults.set(Self.today, forKey: Keys.shuffleDay) }
+    }
+
+    /// Affiche un autre décor téléchargé, tiré au hasard.
+    func shuffleNow() {
+        guard let engine, let next = engine.scenes.filter({ $0 != engine.scene }).randomElement() else { return }
+        engine.select(next)
+    }
+
+    private static var today: Double { Calendar.current.startOfDay(for: Date()).timeIntervalSinceReferenceDate }
+
+    /// Les moments où le décor peut changer tout seul : l'écran se rallume,
+    /// la session se déverrouille, le jour change. (Le lancement de l'app
+    /// passe par `rebuild()`.)
+    private func observeShuffleMoments() {
+        let distributed = DistributedNotificationCenter.default()
+        observers.append(distributed.addObserver(forName: .init("com.apple.screenIsLocked"), object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.isLocked = true }
+        })
+        observers.append(distributed.addObserver(forName: .init("com.apple.screenIsUnlocked"), object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.isLocked = false
+                self?.shuffleIfDue()
+            }
+        })
+        // Écran rallumé sans mot de passe à saisir. Verrouillé, on attend le
+        // déverrouillage : personne ne voit encore le bureau.
+        observers.append(NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.screensDidWakeNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, !self.isLocked else { return }
+                self.shuffleIfDue()
+            }
+        })
+        observers.append(NotificationCenter.default.addObserver(forName: .NSCalendarDayChanged, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.shuffleIfDue() }
+        })
+    }
+
+    /// Tire un autre décor si le réglage le demande, et seulement quand
+    /// c'est l'île qui affiche le fond.
+    private func shuffleIfDue() {
+        guard isOn || defaults.bool(forKey: Keys.isOn) else { return }
+        switch shuffle {
+        case .off:
+            return
+        case .daily:
+            guard defaults.double(forKey: Keys.shuffleDay) != Self.today else { return }
+            defaults.set(Self.today, forKey: Keys.shuffleDay)
+        case .unlock:
+            // L'écran se rallume puis la session se déverrouille : un seul tirage.
+            guard Date().timeIntervalSince(lastAutomaticShuffle) > 60 else { return }
+        }
+        lastAutomaticShuffle = Date()
+        shuffleNow()
     }
 
     /// Suivre le soleil demande la position du Mac : macOS pose la question

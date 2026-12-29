@@ -117,7 +117,9 @@ Deux circuits de mise à jour, volontairement séparés :
 
 **Un seul moteur à la fois.** L'île et l'app autonome embarquent le même moteur : sans règle, deux vidéos tourneraient l'une sur l'autre. `EngineHost` (dans le kit) tient donc un tour de rôle : un moteur qui démarre s'inscrit dans `~/Library/Application Support/OtterScreen/engine.plist` et l'annonce par une notification distribuée ; le moteur déjà en place s'arrête et prévient son hôte (`ScreenEngine.onDisplaced`). Le dernier lancé l'emporte, donc c'est toujours un geste de l'utilisateur qui décide. Côté île, `OtterScreenController` ne démarre jamais par-dessus un autre hôte : il affiche « Géré par l'app … » et attend « Gérer ici » ; déplacé, il éteint son interrupteur et le mémorise. Côté app autonome, une alerte au lancement demande qui gère le fond.
 
-Les réglages du moteur sont rangés dans les préférences d'OtterIsland sous le préfixe `otterScreen` (`otterScreenWallpaper`, `otterScreenWallpaperMode`, `otterScreenSolar`…). Le suivi du soleil est éteint au départ : il demande la position, donc une autorisation.
+Les réglages du moteur sont rangés dans les préférences d'OtterIsland sous le préfixe `otterScreen` (`otterScreenWallpaper`, `otterScreenWallpaperMode`, `otterScreenSolar`, `otterScreenFillScreen`…). Le suivi du soleil est éteint au départ : il demande la position, donc une autorisation.
+
+Le décor au hasard, lui, n'est pas dans le moteur : `OtterScreenController` écoute le déverrouillage (`com.apple.screenIsUnlocked`), le réveil des écrans et le changement de jour, puis appelle `ScreenEngine.select` sur un décor installé (`otterScreenShuffle`, `otterScreenShuffleDay`). L'app autonome n'a donc pas ce réglage.
 
 Pour essayer des décors avant de les publier, lancer l'app avec `OTTERSCREEN_CATALOG_URL` pointant sur un `catalog.json` local (`file://…/build/decors/catalog.json`, fabriqué par `scripts/publish.py` du dépôt OtterScreen).
 
