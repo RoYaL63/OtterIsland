@@ -54,8 +54,8 @@ final class OtterScreenController: ObservableObject {
     @Published private(set) var isOn = false
     @Published private(set) var selectedID: String?
     @Published private(set) var mode = DisplayMode.adaptive
-    /// Cadrage : faux, le panorama entier (marges aux couleurs du décor sur un
-    /// écran moins large que lui) ; vrai, l'écran rempli, côtés rognés.
+    /// Le mode entier prolonge le panorama selon le format de chaque écran.
+    /// Le mode rempli permet de rogner les côtés.
     @Published private(set) var fillsScreen = false
     @Published private(set) var shuffle = Shuffle.off
     @Published private(set) var status = ScreenEngine.Status()

@@ -188,7 +188,7 @@ struct OtterScreenPanel: View {
             OtterSegments(
                 options: [(false, "Entier"), (true, "Rempli")],
                 selection: screen.fillsScreen,
-                help: "Entier : tout le décor reste visible, avec des marges à ses couleurs sur un écran moins large que lui. Rempli : le décor couvre tout l'écran, quitte à rogner ses côtés."
+                help: "Entier garde toute la largeur du décor et prolonge le dessin en haut et en bas. Rempli agrandit la vidéo et peut rogner les côtés."
             ) { screen.setFillsScreen($0) }
             sunChip
         }
