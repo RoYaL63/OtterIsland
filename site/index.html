@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OtterIsland — L'encoche de ton Mac devient un tableau de bord</title>
-  <meta name="description" content="Presse-papier, captures, moniteur système, mode présentateur, suivi de Claude Code… tout dans l'encoche de ton MacBook. Gratuit, pour macOS 14 et plus, avec ou sans encoche.">
+  <meta name="description" content="Presse-papier, captures, moniteur système, mode présentateur et suivi de Claude Code. Gratuit sur Mac avec puce Apple sous macOS 14 ou plus récent, avec ou sans encoche.">
   <meta name="theme-color" content="#0a1730">
   <link rel="canonical" href="https://royal63.github.io/OtterIsland/">
   <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:title" content="OtterIsland — L'encoche de ton Mac devient un tableau de bord">
-  <meta property="og:description" content="Presse-papier, captures, moniteur, mode présentateur, suivi de Claude Code. Gratuit, pour macOS 14+.">
+  <meta property="og:description" content="Presse-papier, captures, moniteur, mode présentateur et suivi de Claude Code. Gratuit sur Mac avec puce Apple sous macOS 14 ou plus récent.">
   <meta property="og:url" content="https://royal63.github.io/OtterIsland/">
   <meta property="og:image" content="https://royal63.github.io/OtterIsland/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -46,7 +46,7 @@
     <section class="hero">
       <div class="wrap hero-grid">
         <div class="hero-text">
-          <p class="eyebrow">Gratuit · macOS 14+ · avec ou sans encoche</p>
+          <p class="eyebrow">Gratuit · Mac avec puce Apple · macOS 14+</p>
           <h1>L'encoche de ton Mac devient un <em>tableau de bord</em>.</h1>
           <p class="lead">
             OtterIsland vit dans l'encoche de ton MacBook, ou en haut de n'importe quel écran.
@@ -61,7 +61,7 @@
             <a class="btn btn-ghost btn-big" href="#fonctions">Voir ce qu'elle fait</a>
           </div>
           <p class="meta">
-            <span data-version-line hidden>Version <strong data-version>{{VERSION}}</strong> · </span>.dmg, environ 6 Mo · Apple Silicon et Intel
+            <span data-version-line hidden>Version <strong data-version>{{VERSION}}</strong> · </span>.dmg, environ 10 Mo · Apple Silicon (M1 ou plus récente)
           </p>
           <p class="meta soft">Pas de compte, pas de clé, aucun serveur : <a href="#autorisations">ce qui sort du Mac, en détail</a>.</p>
         </div>
@@ -381,7 +381,7 @@
             </div>
           </li>
         </ol>
-        <p class="small">Configuration requise : macOS 14 (Sonoma) ou plus récent. Fonctionne sur Apple Silicon et sur Intel, avec ou sans encoche.</p>
+        <p class="small">La version à télécharger nécessite un Mac avec puce Apple (M1 ou plus récente) sous macOS 14 Sonoma ou plus récent. Elle fonctionne avec ou sans encoche.</p>
         <p class="callout"><strong>En option : OtterScreen, à part.</strong> Les fonds d'écran animés sont déjà dans OtterIsland (onglet OtterScreen, à cocher dans Réglages › Fonctionnalités) : rien d'autre à installer. Si tu préfères une petite app qui ne fait que ça, avec son icône dans la barre des menus, <a href="https://github.com/RoYaL63/OtterScreen">OtterScreen s'installe séparément</a>.</p>
       </div>
     </section>
@@ -438,18 +438,14 @@ defaults delete com.otterwise.otterisland</code>
         <h2>Ton OtterIsland, avec tes modules</h2>
         <p class="section-lead">Le code est libre (licence MIT) : tu peux partir d'OtterIsland pour construire ta propre version, avec les modules de ton métier. Pas besoin de demander, il suffit de garder la mention de licence.</p>
 
-        <aside class="spotlight" aria-label="Coup de projecteur sur un fork">
+        <aside class="spotlight" id="bento" aria-labelledby="titre-bento">
           <div class="spotlight-text">
             <p class="spotlight-tag">Coup de projecteur</p>
-            <h3>Bento, le fork de <a href="https://github.com/ProjetsElodie">@ProjetsElodie</a></h3>
-            <p>Une version <strong>sans encoche</strong> d'OtterIsland : un panneau qui se déroule depuis la barre des menus, avec sa propre mascotte. Si l'île n'est pas ton truc, va voir Bento.</p>
-            <div class="cta">
-              <a class="btn" href="https://github.com/ProjetsElodie/Bento">Découvrir Bento</a>
-              <a class="btn btn-ghost" href="https://github.com/ProjetsElodie">Son profil GitHub</a>
-            </div>
+            <h3 id="titre-bento">Bento, un fork de la communauté</h3>
+            <p>Bento propose une autre façon d'utiliser OtterIsland. Un panneau se déroule depuis la barre des menus, avec sa propre mascotte. Plusieurs idées de ce fork ont depuis rejoint OtterIsland.</p>
           </div>
           <div class="spotlight-list">
-            <h4>Ce qu'OtterIsland lui doit</h4>
+            <h4>Les idées venues de Bento</h4>
             <ul class="ticks">
               <li><strong>Pense-bête et alarmes</strong> : des notes à cocher, qui sonnent à l'heure choisie.</li>
               <li><strong>Réveil avant un rendez-vous</strong>, depuis l'agenda.</li>
@@ -479,7 +475,7 @@ defaults delete com.otterwise.otterisland</code>
       <div class="wrap narrow center">
         <img src="assets/icon.png" width="84" height="84" alt="">
         <h2>Prête en deux minutes.</h2>
-        <p class="section-lead">Gratuite, pour macOS 14 et plus.</p>
+        <p class="section-lead">Gratuite sur Mac avec puce Apple sous macOS 14 ou plus récent.</p>
         <a class="btn btn-big" href="https://github.com/RoYaL63/OtterIsland/releases/latest/download/OtterIsland.dmg" data-download>Télécharger pour Mac</a>
       </div>
     </section>
