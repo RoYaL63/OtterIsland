@@ -228,7 +228,7 @@ Aucune autorisation requise. Seuls les noms d'hôtes et d'utilisateurs de `~/.ss
 - **Décors** : un clic sur une vignette télécharge le décor (son poids est écrit dessus) puis l'affiche sur tous les écrans. Les décors ne sont pas dans l'app : ils viennent du dépôt OtterScreen et sont rangés dans `~/Library/Application Support/OtterScreen`. Clic droit : supprimer du Mac.
 - **Mises à jour** : quand un décor a été refait, un **point orange** apparaît sur sa vignette et sur l'onglet, et « Mettre à jour » télécharge la nouvelle version. Les nouveaux décors publiés apparaissent tout seuls dans la liste, sans mettre OtterIsland à jour.
 - **Animé ou Fixe**, **Auto, Jour ou Nuit** : en Auto, le décor fond du jour à la nuit à l'aube et au crépuscule (horaires dans **Réglages › Fonctionnalités**), ou avec le vrai lever et coucher du soleil si tu actives **Soleil**.
-- **Entier ou Rempli** : Entier montre tout le décor, avec des marges à ses couleurs sur un écran moins large que lui (un portable à côté d'un écran ultra-large, par exemple) ; Rempli couvre tout l'écran, quitte à rogner les côtés du décor.
+- **Entier ou Rempli**. Sur les huit décors d’origine, Entier conserve toute la largeur et prolonge le dessin en haut et en bas selon le format de chaque écran. Rempli agrandit la vidéo et peut rogner les côtés.
 - **Décor au hasard** (bouton ⤨) : un autre décor, tiré parmi ceux que tu as téléchargés, **chaque jour** ou **à chaque déverrouillage** (et quand l'écran se rallume, ou au lancement d'OtterIsland). « Changer maintenant » en tire un tout de suite.
 - **Sobre** : la vidéo se met en pause dès qu'aucun écran ne laisse voir le bureau, en veille et en mode économie d'énergie.
 

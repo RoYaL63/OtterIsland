@@ -70,8 +70,8 @@ struct FeaturesSettingsView: View {
                 } label: {
                     Text("Cadrage")
                     Text(otterScreen.fillsScreen
-                        ? "Le décor couvre tout l'écran : ses côtés sont rognés sur un écran moins large que lui."
-                        : "Tout le décor reste visible : des marges à ses couleurs complètent un écran moins large que lui.")
+                        ? "Le décor remplit l’écran, ce qui peut rogner les côtés."
+                        : "Le décor garde toute sa largeur. Le dessin se prolonge en haut et en bas selon le format de chaque écran.")
                 }
                 Picker(selection: Binding(get: { otterScreen.shuffle }, set: { otterScreen.setShuffle($0) })) {
                     ForEach(OtterScreenController.Shuffle.allCases, id: \.self) { Text($0.title).tag($0) }
