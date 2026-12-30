@@ -15,7 +15,7 @@ mode présentateur, agenda, musique… et une petite loutre de compagnie.
 
 <sub>Les fonctions en images, les autorisations expliquées une à une, l'installation pas à pas : <a href="https://royal63.github.io/OtterIsland/"><b>royal63.github.io/OtterIsland</b></a></sub>
 
-<sub>Gratuit et open source · macOS 14 ou plus récent · Mac à encoche ou non · <a href="https://github.com/RoYaL63/OtterIsland/releases/latest/download/OtterIsland.dmg">téléchargement direct du .dmg</a></sub>
+<sub>Gratuit et open source · Mac avec puce Apple (M1 ou plus récente) · macOS 14 ou plus récent · avec ou sans encoche · <a href="https://github.com/RoYaL63/OtterIsland/releases/latest/download/OtterIsland.dmg">téléchargement direct du .dmg</a></sub>
 
 <sub>macOS bloque le premier lancement ? C'est normal, l'app n'est pas notarisée : <a href="https://royal63.github.io/OtterIsland/#installer">le site explique comment la débloquer</a> en deux clics, sans Terminal ni mot de passe admin.</sub>
 
@@ -23,11 +23,11 @@ mode présentateur, agenda, musique… et une petite loutre de compagnie.
 
 ---
 
-> ### 🍱 Coup de projecteur : [Bento](https://github.com/ProjetsElodie/Bento), par [@ProjetsElodie](https://github.com/ProjetsElodie)
+> ### 🍱 [Bento, un fork de la communauté](https://royal63.github.io/OtterIsland/#bento)
 >
-> Un fork d'OtterIsland **sans encoche** : un panneau qui se déroule depuis la barre des menus, avec sa propre mascotte. Si l'île n'est pas ton truc, [va voir Bento](https://github.com/ProjetsElodie/Bento).
+> Bento affiche un panneau qui se déroule depuis la barre des menus, avec sa propre mascotte.
 >
-> Plusieurs fonctions d'OtterIsland viennent de ce fork : le **pense-bête et ses alarmes**, le **réveil avant un rendez-vous**, la **santé de la batterie**, le **suivi de Cowork** et le **lien de visio** retrouvé dans le lieu d'un évènement. Merci !
+> OtterIsland a repris plusieurs idées de Bento, dont le **pense-bête avec alarmes**, les **rappels avant un rendez-vous**, le **suivi de la santé de la batterie** et celui de **Cowork**. L’agenda retrouve aussi les liens de visioconférence dans le champ « Lieu ».
 
 ## Communauté et soutien
 
@@ -325,7 +325,7 @@ Des utilisateurs adaptent OtterIsland à leur façon de travailler. Voici leurs 
 
 | Fork | Par | Ce qu'il ajoute |
 |---|---|---|
-| [Bento](https://github.com/ProjetsElodie/Bento) | [@ProjetsElodie](https://github.com/ProjetsElodie) | Une version sans encoche : un panneau qui se déroule depuis la barre des menus, sa propre mascotte, et plusieurs modules repris ici — **pense-bête et alarmes**, **réveil avant un rendez-vous**, **santé de la batterie**, **suivi de Cowork**, lien de visio trouvé dans le lieu d'un évènement. Merci ! |
+| [Bento](https://royal63.github.io/OtterIsland/#bento) | — | Une version sans encoche : un panneau qui se déroule depuis la barre des menus, sa propre mascotte, et plusieurs modules repris ici — **pense-bête et alarmes**, **réveil avant un rendez-vous**, **santé de la batterie**, **suivi de Cowork**, lien de visio trouvé dans le lieu d'un évènement. Merci ! |
 | *Le tien ici ?* | | |
 
 **Pour ajouter ton fork** : ouvre une PR qui ajoute une ligne à ce tableau (lien vers ton dépôt, ton pseudo GitHub, une phrase sur ce qu'il apporte), ou signale-le dans les [issues](https://github.com/RoYaL63/OtterIsland/issues). Garde-le public pour que d'autres en profitent. Et si un de tes modules peut servir à tout le monde, propose-le aussi en PR sur ce dépôt : je l'intégrerai volontiers.
