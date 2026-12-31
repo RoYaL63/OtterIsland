@@ -23,7 +23,7 @@ mode présentateur, agenda, musique… et une petite loutre de compagnie.
 
 ---
 
-> ### 🍱 [Bento, un fork de la communauté](https://royal63.github.io/OtterIsland/#bento)
+> ### 🍱 [Bento, par ProjetsElodie](https://github.com/ProjetsElodie/Bento)
 >
 > Bento affiche un panneau qui se déroule depuis la barre des menus, avec sa propre mascotte.
 >
@@ -325,7 +325,7 @@ Des utilisateurs adaptent OtterIsland à leur façon de travailler. Voici leurs 
 
 | Fork | Par | Ce qu'il ajoute |
 |---|---|---|
-| [Bento](https://royal63.github.io/OtterIsland/#bento) | — | Une version sans encoche : un panneau qui se déroule depuis la barre des menus, sa propre mascotte, et plusieurs modules repris ici — **pense-bête et alarmes**, **réveil avant un rendez-vous**, **santé de la batterie**, **suivi de Cowork**, lien de visio trouvé dans le lieu d'un évènement. Merci ! |
+| [Bento](https://github.com/ProjetsElodie/Bento) | ProjetsElodie | Une version sans encoche : un panneau qui se déroule depuis la barre des menus, sa propre mascotte, et plusieurs modules repris ici — **pense-bête et alarmes**, **réveil avant un rendez-vous**, **santé de la batterie**, **suivi de Cowork**, lien de visio trouvé dans le lieu d'un évènement. Merci ! |
 | *Le tien ici ?* | | |
 
 **Pour ajouter ton fork** : ouvre une PR qui ajoute une ligne à ce tableau (lien vers ton dépôt, ton pseudo GitHub, une phrase sur ce qu'il apporte), ou signale-le dans les [issues](https://github.com/RoYaL63/OtterIsland/issues). Garde-le public pour que d'autres en profitent. Et si un de tes modules peut servir à tout le monde, propose-le aussi en PR sur ce dépôt : je l'intégrerai volontiers.
